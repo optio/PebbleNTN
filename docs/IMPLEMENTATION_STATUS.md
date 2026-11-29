@@ -2,37 +2,39 @@
 
 _Last updated: 2026-11-29_
 
-## HERE WeGo rules from the text (2026-11-29, #146, in progress)
+## HERE WeGo support (2026-11-29, #146)
 
 **Milestone:** post-M12 new navigation app, bundled rules and catalog only (no engine, protocol or
 watchapp change). Branch `feat/here-wego-146`, stacked on `fix/comaps-shields-145` (#147); draft
-until the turn arrows work.
+until a real drive confirms the arrows.
 
 **Requirements being implemented.** #146, from the same US beta tester's export (HERE WeGo 4.22,
 279 events, none shown on the watch). HERE WeGo's guidance card: title = the road of the next
 maneuver, text = only the distance; the turn is only in the large icon.
 - `rules/bundled/here-wego/any.json`: `here-wego-road-step` (100), road and distance in any
-  language, arrow from `iconDrawable` (empty map for now, so UNKNOWN).
+  language, arrow from `iconDrawable`: 49 `notification_*` drawables of HERE WeGo 4.22.100 (turns,
+  bear, forks, exits, ramps, U-turns, roundabout exits 1-12 both directions, arrive; reroute and
+  ferry as UNKNOWN so they are never misread as a turn). Names read with `aapt2 dump resources`
+  from the APK (APKPure via EFF's `apkeep`, signer HERE Global BV checked); the resource files are
+  obfuscated but the names survive, which is all `getIdentifier` needs.
 - `en.json`: `here-wego-follow-route-en` (150, STRAIGHT), `here-wego-heading-en` (145, a compass
   heading at the start, STRAIGHT), `here-wego-exit-en` (140, `Exit <n> / <town>`, compact text the
   town, arrow from the icon).
 - Catalog `here-wego` → `hasOfficialRules: true` (the catalog test ties it to the bundled rules);
-  README line. 12 fixtures (placeholders, guards for the service, empty and Android Auto cards),
+  README line. 26 fixtures (14 for the icon map) (placeholders, guards for the service, empty and Android Auto cards),
   `HereWegoRulesRegressionTest`, workbench regression and `FixtureTextFitTest` cover HERE WeGo.
 - Replaying the export: all 97 navigation cards match, none of the service, empty or Android Auto
   cards.
 
 **Library versions.** No new library.
 
-**Commands executed.** `python3 tools/rule-workbench/workbench.py regression` (HERE WeGo 12/12);
+**Commands executed.** `python3 tools/rule-workbench/workbench.py regression` (HERE WeGo 26/26);
 `scripts/validate-rules.sh`; `scripts/test-all.sh`.
 
-**Known blockers.** HERE WeGo's turn drawable names: the APK could not be fetched from a mirror
-here, and the local `pebblentn-api34` AVD has no Play Store. Needs the APK (from a phone with
-`adb shell pm path com.here.app.maps`, or a Play-enabled emulator on Windows).
+**Known blockers.** The icon match is unverified on a device: the APK is arm64-only, so it doesn't
+run on the x86_64 emulator, and the tester's export has no icon data (no rules then).
 
-**Next atomic task.** Read the drawable names with `aapt2 dump resources`, fill the `maneuverMap`
-in both rules, add icon fixtures, then mark the PR ready.
+**Next atomic task.** A real drive with HERE WeGo (without Android Auto); then mark #148 ready.
 
 ## CoMaps / Organic Maps compact road line on US roads (2026-11-29, #145)
 

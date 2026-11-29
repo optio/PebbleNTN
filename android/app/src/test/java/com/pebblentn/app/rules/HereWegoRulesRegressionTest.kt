@@ -14,8 +14,8 @@ import org.junit.Test
  *
  * HERE WeGo's guidance card (a US beta tester's export, HERE WeGo 4.22): title = the road of the
  * next maneuver, text = only the distance. The turn is only in the large icon, so road steps and
- * exits take their arrow from `iconDrawable` and stay UNKNOWN until HERE WeGo's drawables are
- * mapped. `any.json` holds the language-independent road step, `en.json` the English titles
+ * exits take their arrow from `iconDrawable`, matched against HERE WeGo 4.22's `notification_*`
+ * drawables (names read from the APK with `aapt2 dump resources`), UNKNOWN without a match. `any.json` holds the language-independent road step, `en.json` the English titles
  * ("Follow the route", a compass heading, "Exit <n> / <town>").
  */
 class HereWegoRulesRegressionTest {
