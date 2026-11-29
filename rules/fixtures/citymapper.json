@@ -1,0 +1,76 @@
+{
+  "note": "Citymapper (com.citymapper.app.release, #129). The 'capture' fixture comes from the route-capture harness (Citymapper 11.56.1 on the Android 17 emulator, London, 2026-11-29). In walking and cycling GO, its 'trip-progress' notification carried only 'Arrive <time>' in the title, with empty text and an 'End Trip' action, for 5 and 4 minutes of simulated movement. The other fixtures are synthetic. Ride steps (boarding, stops left, the get-off alert on its own channel) need a real trip's capture.",
+  "fixtures": [
+    {
+      "name": "go-arrival-12h",
+      "source": "capture",
+      "locale": "en-GB",
+      "packageName": "com.citymapper.app.release",
+      "nowEpochSeconds": 1795975200,
+      "timeZone": "Europe/London",
+      "snapshot": {
+        "channelId": "trip-progress",
+        "title": "Arrive 6:21 PM",
+        "text": ""
+      },
+      "comment": "Walking GO on the route-capture emulator (London, Citymapper 11.56.1): the title is the arrival time with a narrow no-break space before PM, and the text is empty.",
+      "expected": {
+        "maneuver": "UNKNOWN",
+        "ruleId": "citymapper-go-arrival-en",
+        "primaryText": "Citymapper GO",
+        "secondaryText": "Arrive 6:21 PM",
+        "etaEpochSeconds": 1795976460,
+        "noDistance": true
+      }
+    },
+    {
+      "name": "go-arrival-24h",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.citymapper.app.release",
+      "nowEpochSeconds": 1795975200,
+      "timeZone": "Europe/London",
+      "snapshot": {
+        "channelId": "trip-progress",
+        "title": "Arrive 18:21"
+      },
+      "comment": "The same card on a phone set to a 24-hour clock.",
+      "expected": {
+        "maneuver": "UNKNOWN",
+        "ruleId": "citymapper-go-arrival-en",
+        "primaryText": "Citymapper GO",
+        "secondaryText": "Arrive 18:21",
+        "etaEpochSeconds": 1795976460,
+        "noDistance": true
+      }
+    },
+    {
+      "name": "other-channel",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.citymapper.app.release",
+      "snapshot": {
+        "channelId": "commute-normal",
+        "title": "Arrive 6:21 PM"
+      },
+      "comment": "Another channel, such as a commute summary, is not a running GO trip.",
+      "expected": {
+        "matched": false
+      }
+    },
+    {
+      "name": "arrive-in-a-sentence",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.citymapper.app.release",
+      "snapshot": {
+        "channelId": "trip-progress",
+        "title": "Arrive early to catch your bus"
+      },
+      "comment": "Only a bare arrival time counts; other trip-progress text is left alone until a real capture shows it.",
+      "expected": {
+        "matched": false
+      }
+    }
+  ]
+}

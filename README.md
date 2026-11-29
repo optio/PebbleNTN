@@ -21,6 +21,7 @@ PebbleNTN reads your navigation app's notifications and shows the next turn, dis
 - MicroG Maps ([Google Maps patched for microG](https://github.com/fangkampanat/gmaps-patches)), with the Google Maps rules
 - [Vela Maps](https://github.com/PimpinPumpkin/Vela) in English: turn arrow, distance, instruction and ETA (rules proposed by the #120 reporter)
 - HERE WeGo: turn arrow, distance and road
+- Citymapper GO in English: arrival time (step-by-step to come, #129)
 - Walking and public-transit directions (Google Maps, English)
 - Automatic watchapp launch when navigation starts (configurable in companion app settings)
 - Accent colours, light/dark, and three arrow styles

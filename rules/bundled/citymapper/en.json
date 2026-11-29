@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "citymapper-en-2026.11.29",
+  "minimumAppVersionCode": 89,
+  "createdAt": "2026-11-29T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "citymapper-go-arrival-en",
+      "comment": "Citymapper GO (#129): the 'trip-progress' notification's title is 'Arrive <time>', with empty text and no step (route-capture emulator, Citymapper 11.56.1, walking and cycling GO, London, 2026-11-29). Only the arrival time, so no arrow: the trip goes on the road line, and the clock goes on the second line and the ETA. Ride steps (boarding, get-off alert) need a real trip's capture.",
+      "enabled": true,
+      "priority": 100,
+      "packageNames": [
+        "com.citymapper.app.release"
+      ],
+      "locales": [
+        "en"
+      ],
+      "conditions": [
+        {
+          "field": "channelId",
+          "operator": "equals",
+          "value": "trip-progress"
+        },
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*Arrive\\s+\\d{1,2}:\\d{2}(?:\\s*[AaPp]\\.?[Mm]\\.?)?\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "UNKNOWN"
+        },
+        "primaryText": {
+          "type": "literal",
+          "value": "Citymapper GO"
+        },
+        "secondaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        },
+        "etaEpochSeconds": {
+          "type": "arrivalClock",
+          "field": "title"
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,31 @@
 
 _Last updated: 2026-11-29_
 
+## Citymapper GO arrival time (2026-11-29, #129)
+
+**Milestone:** post-M12 rules addition (app only). Branch `feat/citymapper-rules-129`, stacked on
+`feat/transit-citymapper-128-129` (#152).
+
+**Requirements being implemented.** #129, the first rules, from the route-capture emulator run:
+- In walking and cycling GO, Citymapper's `trip-progress` notification has only `Arrive <time>` in
+  its title (empty text, an "End Trip" action).
+- `rules/bundled/citymapper/en.json`, rule `citymapper-go-arrival-en`: channel `trip-progress` and
+  a bare arrival clock in the title. Output: no arrow (UNKNOWN), "Citymapper GO" on the road line,
+  the title on the second line, and the ETA from `arrivalClock`. `minimumAppVersionCode` 89.
+- The catalog marks Citymapper as having official rules. README line added.
+- Fixtures (`rules/fixtures/citymapper.json`): the captured 12-hour card, a 24-hour one, another
+  channel and a non-clock title (neither matches). `CitymapperRulesRegressionTest`, the workbench
+  regression and `FixtureTextFitTest` cover them; the text-fit test now passes `channelId`.
+
+**Library versions.** No new library.
+
+**Commands executed.** `workbench.py test` on the Citymapper fixtures; `scripts/test-all.sh`.
+
+**Known blockers.** Ride steps (boarding, stops left, the get-off alert on its own channel) need a
+real trip's debug capture.
+
+**Next atomic task.** Transit's custom-view text (#128), stacked on this branch.
+
 ## Transit and Citymapper recognised, ready for captures (2026-11-29, #128, #129)
 
 **Milestone:** post-M12 catalog addition (app only; no rules, protocol or watchapp change).
