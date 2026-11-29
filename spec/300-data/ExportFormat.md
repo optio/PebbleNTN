@@ -30,7 +30,7 @@ It preserves structural tokens, units, punctuation and anonymized placeholders s
 
 ## Versions (schema 2+)
 
-`metadata` carries `schemaVersion` (the format's version, 2 or later; 7 now), PebbleNTN's `appVersion` and `appVersionCode` at export time, the Android release and the UI locale. Each event carries `versions`, as recorded when the event was captured (REQ-DEBUG-012):
+`metadata` carries `schemaVersion` (the format's version, 2 or later; 8 now), PebbleNTN's `appVersion` and `appVersionCode` at export time, the Android release and the UI locale. Each event carries `versions`, as recorded when the event was captured (REQ-DEBUG-012):
 
 ```json
 "versions": {
@@ -112,3 +112,16 @@ No notification text, street or place name is ever part of an entry.
 ```
 
 Each event's `watchOutput` also carries `compactText`, the street alone when the rule found one (REQ-RULE-018), redacted like `primaryText` in the privacy-safe mode.
+
+## Connection log (schema 8)
+
+`connectionLog` is a top-level array beside `events` and `drivingLog` (REQ-DEBUG-017, #149): the last 300 process starts, notification-listener connects and disconnects, replays of ongoing notifications after a connect (with how many) and user reconnects, oldest first. It is kept in the app's private storage, so it survives the app being killed. A silent stretch in `events` can then be read against it: listener disconnected, app restarted, or connected but nothing posted. It is in the privacy-safe and the full export and absent (`[]`) in rules-only. Each entry holds a time, an event name and a count only, so the two modes are identical:
+
+```json
+"connectionLog": [
+  { "timeMillis": 1796018400000, "event": "PROCESS_START", "count": null },
+  { "timeMillis": 1796018400350, "event": "LISTENER_CONNECTED", "count": null },
+  { "timeMillis": 1796018400400, "event": "ACTIVE_REPLAYED", "count": 1 },
+  { "timeMillis": 1796019100000, "event": "LISTENER_DISCONNECTED", "count": null }
+]
+```

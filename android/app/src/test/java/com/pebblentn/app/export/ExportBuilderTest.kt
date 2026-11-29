@@ -2,6 +2,8 @@ package com.pebblentn.app.export
 
 import com.pebblentn.app.data.DebugEvent
 import com.pebblentn.app.data.DebugEventType
+import com.pebblentn.app.data.ConnectionEvent
+import com.pebblentn.app.data.ConnectionLogEntry
 import com.pebblentn.app.data.DrivingDecision
 import com.pebblentn.app.data.DrivingLogEntry
 import com.pebblentn.app.data.EventVersions
@@ -199,7 +201,7 @@ class ExportBuilderTest {
                 builder.build(mode, emptyList(), listOf(recorded), appVersion = "0.0.60", androidRelease = "15", exportedAt = "2026-10-11T00:00:00Z", appVersionCode = 60),
             ).jsonObject
             val metadata = root.getValue("metadata").jsonObject
-            assertEquals("7 since the watch settings (#134)", 7L, metadata.getValue("schemaVersion").jsonPrimitive.long)
+            assertEquals("8 since the connection log (#149)", 8L, metadata.getValue("schemaVersion").jsonPrimitive.long)
             assertEquals(60L, metadata.getValue("appVersionCode").jsonPrimitive.long)
             // Version strings are not personal data: privacy-safe keeps them unredacted.
             val versions = root.getValue("events").jsonArray.single().jsonObject.getValue("versions").jsonObject
@@ -274,7 +276,7 @@ class ExportBuilderTest {
     fun theDrivingLogIsInThePrivacySafeAndTheFullExport() {
         for (mode in listOf(ExportMode.PRIVACY_SAFE, ExportMode.FULL)) {
             val root = buildWithDriving(mode)
-            assertEquals(7L, root.getValue("metadata").jsonObject.getValue("schemaVersion").jsonPrimitive.long)
+            assertEquals(8L, root.getValue("metadata").jsonObject.getValue("schemaVersion").jsonPrimitive.long)
             val log = root.getValue("drivingLog").jsonArray.map { it.jsonObject }
             assertEquals(3, log.size)
             assertEquals(listOf("SAMPLE", "HIDE", "RESET"), log.map { it.getValue("decision").jsonPrimitive.content })
@@ -305,6 +307,51 @@ class ExportBuilderTest {
     fun aRulesOnlyExportHasNoDrivingLog() {
         val log = buildWithDriving(ExportMode.RULES_ONLY).getValue("drivingLog").jsonArray
         assertTrue(log.isEmpty())
+    }
+
+    // --- The connection log (#149, REQ-DEBUG-017) ---------------------------------------------------
+
+    private val connectionLog = listOf(
+        ConnectionLogEntry(1_000, ConnectionEvent.PROCESS_START),
+        ConnectionLogEntry(1_100, ConnectionEvent.LISTENER_CONNECTED),
+        ConnectionLogEntry(1_200, ConnectionEvent.ACTIVE_REPLAYED, count = 1),
+        ConnectionLogEntry(9_000, ConnectionEvent.LISTENER_DISCONNECTED),
+    )
+
+    private fun buildWithConnections(mode: ExportMode) = Json.parseToJsonElement(
+        builder.build(
+            mode, listOf(userRule), listOf(event), appVersion = "0.0.87", androidRelease = "17",
+            exportedAt = "2026-11-29T00:00:00Z", connectionLog = connectionLog,
+        ),
+    ).jsonObject
+
+    @Test
+    fun theConnectionLogIsInThePrivacySafeAndTheFullExport() {
+        for (mode in listOf(ExportMode.PRIVACY_SAFE, ExportMode.FULL)) {
+            val log = buildWithConnections(mode).getValue("connectionLog").jsonArray.map { it.jsonObject }
+            assertEquals(
+                listOf("PROCESS_START", "LISTENER_CONNECTED", "ACTIVE_REPLAYED", "LISTENER_DISCONNECTED"),
+                log.map { it.getValue("event").jsonPrimitive.content },
+            )
+            assertEquals(1L, log[2].getValue("count").jsonPrimitive.long)
+            assertEquals(JsonNull, log[0].getValue("count"))
+            assertEquals(9_000L, log[3].getValue("timeMillis").jsonPrimitive.long)
+        }
+    }
+
+    @Test
+    fun theConnectionLogHoldsOnlyTimesEventNamesAndCounts() {
+        val log = buildWithConnections(ExportMode.FULL).getValue("connectionLog").jsonArray.map { it.jsonObject }
+        val events = ConnectionEvent.entries.map { it.name }.toSet()
+        for (entry in log) {
+            assertEquals(setOf("timeMillis", "event", "count"), entry.keys)
+            assertTrue(entry.getValue("event").jsonPrimitive.content in events)
+        }
+    }
+
+    @Test
+    fun aRulesOnlyExportHasNoConnectionLog() {
+        assertTrue(buildWithConnections(ExportMode.RULES_ONLY).getValue("connectionLog").jsonArray.isEmpty())
     }
 
     // --- #134 FR7.6: Directions text and the compact road line ------------------------------------

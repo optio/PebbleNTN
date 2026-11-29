@@ -22,16 +22,21 @@ class NotificationDispatcher(
     /** The master switch; must not do I/O — it is read on the callback thread. */
     private val appEnabled: () -> Boolean = { true },
 ) {
-    /** @param buildEligible reads content to assemble the snapshot; only called if eligible. */
-    fun onPosted(packageName: String?, buildEligible: () -> PostedNotification) {
-        if (!appEnabled()) return
-        if (packageName == null || !allowlist.isEnabled(packageName)) return
+    /**
+     * @param buildEligible reads content to assemble the snapshot; only called if eligible.
+     * @return true when the notification was eligible and queued (#149 counts replayed ones).
+     */
+    fun onPosted(packageName: String?, buildEligible: () -> PostedNotification): Boolean {
+        if (!appEnabled()) return false
+        if (packageName == null || !allowlist.isEnabled(packageName)) return false
         queue.enqueue { processor.onPosted(buildEligible()) }
+        return true
     }
 
-    fun onRemoved(packageName: String?) {
+    /** @param notificationKey the removed notification's key, so only the navigation one ends a session (#149). */
+    fun onRemoved(packageName: String?, notificationKey: String? = null) {
         if (!appEnabled()) return
         if (packageName == null || !allowlist.isEnabled(packageName)) return
-        queue.enqueue { processor.onRemoved(packageName) }
+        queue.enqueue { processor.onRemoved(packageName, notificationKey) }
     }
 }

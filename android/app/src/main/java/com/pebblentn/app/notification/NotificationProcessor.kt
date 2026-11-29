@@ -18,5 +18,10 @@ data class PostedNotification(
  */
 interface NotificationProcessor {
     suspend fun onPosted(event: PostedNotification)
-    suspend fun onRemoved(packageName: String)
+
+    /**
+     * A notification of an allowlisted package was removed. [notificationKey] is the removed
+     * notification's key (held in memory only, never stored), or null when unknown (#149).
+     */
+    suspend fun onRemoved(packageName: String, notificationKey: String?)
 }

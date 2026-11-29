@@ -3,6 +3,7 @@ package com.pebblentn.app.export
 import android.os.Build
 import com.pebblentn.app.data.DebugEvent
 import com.pebblentn.app.data.DebugHistoryRepository
+import com.pebblentn.app.data.ConnectionLogEntry
 import com.pebblentn.app.data.DrivingLogEntry
 import com.pebblentn.app.data.UserRuleRepository
 import com.pebblentn.app.update.InstallRecord
@@ -42,6 +43,8 @@ class DiagnosticExporter(
     private val installRecord: () -> InstallRecord = { InstallRecord.UNKNOWN },
     /** The When driving log at export time, oldest first (#132 FR14). */
     private val drivingLog: () -> List<DrivingLogEntry> = { emptyList() },
+    /** The connection log at export time, oldest first (#149). */
+    private val connectionLog: () -> List<ConnectionLogEntry> = { emptyList() },
     /** The watch settings the phone mirrors, by name, or null before any arrived (#134 FR7.6). */
     private val watchSettings: () -> Map<String, Int>? = { null },
 ) {
@@ -50,6 +53,7 @@ class DiagnosticExporter(
         val events = if (mode == ExportMode.RULES_ONLY) emptyList() else debugHistory.observeRecent(debugHistory.exportLimit).first()
         return builder.build(
             drivingLog = drivingLog(),
+            connectionLog = connectionLog(),
             watchSettings = watchSettings(),
             mode = mode,
             userRules = rules,
@@ -83,9 +87,11 @@ class DiagnosticExporter(
         val added = userAddedPackages()
         val install = installRecord()
         val driving = drivingLog()
+        val connections = connectionLog()
         val settings = watchSettings()
         fun render(events: List<DebugEvent>): String = builder.build(
             drivingLog = driving,
+            connectionLog = connections,
             watchSettings = settings,
             mode = mode,
             userRules = rules,

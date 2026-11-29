@@ -2,6 +2,54 @@
 
 _Last updated: 2026-11-29_
 
+## Google Maps going silent mid-drive: listener recovery and connection log (2026-11-29, #149)
+
+**Milestone:** post-M12 Android reliability fix (app only; no rules, protocol or watchapp change).
+Branch `fix/listener-149`, stacked on `feat/here-wego-146` (#148), so #145, #146 and #149 can be
+merged to main together.
+
+**Requirements being implemented.** #149. The reporter's diagnostics exports (S23+, Android 17,
+One UI 9, Google Maps 26.46/26.47) show the navigation notification stops reaching the app part-way
+through drives since mid-November. Every card that did arrive matched, so the rules are not at
+fault. The cause (listener disconnected, process killed, or nothing delivered) can't be told from an
+export today.
+- REQ-ANDROID-012 automatic recovery:
+  - `onListenerDisconnected` requests a rebind.
+  - `onListenerConnected` replays the ongoing posted notifications through the privacy gate, oldest
+    first (`ActiveNotificationReplay`). Before, a running navigation waited for the next update, even
+    though the refresher's KDoc already promised a replay.
+- A removal ends the session only for the notification that last gave an instruction (by key, in
+  memory only). With no such notification known, or no key, it ends as before. Before, any removal
+  of a Google Maps notification (a traffic alert, say) sent Navigation stopped to the watch.
+- REQ-DEBUG-017: `ConnectionLogRepository`, the last 300 events, kept in private shared preferences
+  so it survives the process being killed. Events: `PROCESS_START`, `LISTENER_CONNECTED`,
+  `LISTENER_DISCONNECTED`, `ACTIVE_REPLAYED` (count) and `USER_RECONNECT`. Exported as
+  `connectionLog` in the privacy-safe and full modes; export schema 8.
+- The replay waits for the allowlist cache (`EnabledAppRepository.awaitCacheLoaded`). An emulator
+  test caught it: after the system restarted a killed process, it connected the listener before the
+  cache was built, and the replay saw every package as disabled.
+- The dashboard already shows the last eligible notification time, so no new UI.
+
+**Verified on the emulator** (`pebblentn-api34`, debug build plus fixture publisher), with the
+connection log read from the app's private storage:
+- Granting access logged `PROCESS_START`, `LISTENER_CONNECTED` and `ACTIVE_REPLAYED`.
+- Revoking and re-granting access logged `LISTENER_DISCONNECTED`, then `LISTENER_CONNECTED` and a
+  replay of the ongoing fixture (count 1).
+- A `kill -9` of the app process: the system restarted it, and the log shows `PROCESS_START`,
+  `LISTENER_CONNECTED` and a replay with count 1.
+
+**Library versions.** No new library.
+
+**Commands executed.** Targeted unit tests (`ConnectionLogRepositoryTest`,
+`ActiveNotificationReplayTest`, `DebugCaptureProcessorTest`, `NotificationDispatcherTest`,
+`ExportBuilderTest`, `DiagnosticExporterTest`, `EnabledAppRepositoryTest`);
+`scripts/validate-spec-assets.sh`; `scripts/test-all.sh`; the emulator checks above.
+
+**Known blockers.** The root cause isn't proven; the next failing drive's export, with the
+connection log, will show it.
+
+**Next atomic task.** Merge #148 and this branch; then a drive on the reporting phone and an export.
+
 ## HERE WeGo support (2026-11-29, #146)
 
 **Milestone:** post-M12 new navigation app, bundled rules and catalog only (no engine, protocol or

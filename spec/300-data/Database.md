@@ -62,6 +62,10 @@ A new event whose group key equals the most recently updated event's key is not 
 - watch launch status
 - watch readiness status
 
+## Connection log (outside the database)
+
+The connection log (REQ-DEBUG-017, #149) is kept in the app's private shared preferences (`connection_log`), not in Room: the last 300 entries as one JSON array of `{timeMillis, event, count}`. It holds no package name, notification key or text. It is written on every entry so it survives the process being killed, and an unreadable value starts an empty log. The app disables backup, so it never leaves the device except in an export the user shares.
+
 ## Retention
 
 Default debug retention is 1,000 eligible events. The user may select 50, 100, 500, 1,000, or unlimited with a warning. Consecutive repeats of the same card are one event (see grouping below), so the limit counts distinct cards in a row, not raw notifications. Retention cleanup occurs transactionally after insert and through periodic maintenance.

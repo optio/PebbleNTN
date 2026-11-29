@@ -6,6 +6,7 @@ import com.pebblentn.app.catalog.NavigationAppCatalog
 import com.pebblentn.app.core.EpochClock
 import com.pebblentn.app.data.db.PebbleNtnDatabase
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -122,5 +123,18 @@ class EnabledAppRepositoryTest {
         repo.syncInstalledApps(setOf("net.osmand", "net.osmand.plus"))
         repo.syncInstalledApps(setOf("net.osmand.plus"))
         assertTrue(repo.observeEnablement().first().single { it.appId == "osmand" }.installed)
+    }
+
+    /** #149: the replay on connect waits for the first cache build, then never waits again. */
+    @Test
+    fun awaitCacheLoadedReturnsOnlyAfterTheFirstRefresh() = runTest {
+        val waiter = async { repo.awaitCacheLoaded(); repo.isEnabled("com.google.android.apps.maps") }
+        testScheduler.advanceUntilIdle()
+        assertFalse("still waiting before the first refresh", waiter.isCompleted)
+
+        repo.syncInstalledApps(setOf("com.google.android.apps.maps"))
+
+        assertTrue("the gate is ready once it returns", waiter.await())
+        repo.awaitCacheLoaded() // returns at once from then on
     }
 }

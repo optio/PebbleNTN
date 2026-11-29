@@ -20,8 +20,12 @@ class NotificationDispatcherTest {
     private class SpyProcessor : NotificationProcessor {
         val posted = mutableListOf<PostedNotification>()
         val removed = mutableListOf<String>()
+        val removedKeys = mutableListOf<String?>()
         override suspend fun onPosted(event: PostedNotification) { posted += event }
-        override suspend fun onRemoved(packageName: String) { removed += packageName }
+        override suspend fun onRemoved(packageName: String, notificationKey: String?) {
+            removed += packageName
+            removedKeys += notificationKey
+        }
     }
 
     private val allowlist = AppAllowlist { it == "com.google.android.apps.maps" }
@@ -110,5 +114,20 @@ class NotificationDispatcherTest {
         testScheduler.advanceUntilIdle()
 
         assertEquals(1, spy.posted.size)
+    }
+
+    /** #149: onPosted says whether it queued (replay counts eligible ones); removal carries the key. */
+    @Test
+    fun postedReportsEligibilityAndRemovalPassesTheKey() = runTest {
+        val spy = SpyProcessor()
+        val dispatcher = NotificationDispatcher(allowlist, queue(testScheduler), spy)
+
+        assertTrue(dispatcher.onPosted("com.google.android.apps.maps") { posted("com.google.android.apps.maps") })
+        assertFalse(dispatcher.onPosted("com.evil.spyware") { posted("com.evil.spyware") })
+        dispatcher.onRemoved("com.google.android.apps.maps", "0|com.google.android.apps.maps|1|null|10123")
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(1, spy.posted.size)
+        assertEquals(listOf<String?>("0|com.google.android.apps.maps|1|null|10123"), spy.removedKeys)
     }
 }

@@ -293,7 +293,7 @@ class EffectiveCatalogTest {
             override suspend fun onPosted(event: PostedNotification) {
                 handled += engine.evaluate(event.snapshot, rules, "fr")
             }
-            override suspend fun onRemoved(packageName: String) = Unit
+            override suspend fun onRemoved(packageName: String, notificationKey: String?) = Unit
         }
         val dispatcher = NotificationDispatcher(repo, SerialProcessingQueue(CoroutineScope(UnconfinedTestDispatcher(testScheduler))), processor)
         dispatcher.onPosted(pkg) {
