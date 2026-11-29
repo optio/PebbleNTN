@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "minimumAppVersionCode": 83,
+  "createdAt": "2026-11-29T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rulesetVersion": "here-wego-en-2026.11.29",
+  "rules": [
+    {
+      "id": "here-wego-follow-route-en",
+      "comment": "HERE WeGo (#146): 'Follow the route' at the start or back on the route, with a short distance. Straight on.",
+      "enabled": true,
+      "priority": 150,
+      "packageNames": [
+        "com.here.app.maps"
+      ],
+      "locales": [
+        "en"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*follow\\s+the\\s+route\\s*$"
+        },
+        {
+          "field": "text",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "STRAIGHT"
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "text"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        }
+      }
+    },
+    {
+      "id": "here-wego-heading-en",
+      "comment": "HERE WeGo (#146): a compass heading as the title ('South') at the start of a route: head that way, straight on.",
+      "enabled": true,
+      "priority": 145,
+      "packageNames": [
+        "com.here.app.maps"
+      ],
+      "locales": [
+        "en"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*(?:north|south|east|west)(?:[\\s-]?(?:east|west))?\\s*$"
+        },
+        {
+          "field": "text",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "STRAIGHT"
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "text"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        }
+      }
+    },
+    {
+      "id": "here-wego-exit-en",
+      "comment": "HERE WeGo (#146): a motorway exit, 'Exit <n> / <town>'. The side is only in the icon (iconDrawable, UNKNOWN until mapped); the compact text is the signpost after '/'.",
+      "enabled": true,
+      "priority": 140,
+      "packageNames": [
+        "com.here.app.maps"
+      ],
+      "locales": [
+        "en"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*exit\\b"
+        },
+        {
+          "field": "text",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "maneuverMap",
+          "field": "iconDrawable",
+          "mapping": {},
+          "default": "UNKNOWN"
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "text"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        },
+        "compactText": {
+          "type": "regexCapture",
+          "field": "title",
+          "pattern": "/\\s*(\\S.*?)\\s*$",
+          "group": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "minimumAppVersionCode": 83,
+  "createdAt": "2026-11-29T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rulesetVersion": "here-wego-any-2026.11.29",
+  "rules": [
+    {
+      "id": "here-wego-road-step",
+      "comment": "HERE WeGo (#146): GUIDANCE_CHANNEL card, title = the road of the next maneuver, text = only the distance ('120 ft', '1.1 mi'). The turn is only in the large icon: the arrow comes from iconDrawable, UNKNOWN until HERE WeGo's drawable names are mapped. Any language. Service cards ('Voice navigation'), empty cards and 'Connected to your car' have no distance text and stay unmatched.",
+      "enabled": true,
+      "priority": 100,
+      "packageNames": [
+        "com.here.app.maps"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "exists"
+        },
+        {
+          "field": "text",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "maneuverMap",
+          "field": "iconDrawable",
+          "mapping": {},
+          "default": "UNKNOWN"
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "text"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        }
+      }
+    }
+  ]
+}
