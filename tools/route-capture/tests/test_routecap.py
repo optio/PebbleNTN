@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from routecap import geo, host, issues, notifications, report, ui  # noqa: E402
+from routecap import apps, geo, host, issues, notifications, report, ui  # noqa: E402
 
 DUMPSYS = """
   NotificationRecord(0x02078ad1: pkg=com.google.android.apps.maps user=UserHandle{0} id=1 tag=null importance=3 key=0|com.google.android.apps.maps|1|null|10172: Notification(channel=1_foreground_1 shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT category=navigation groupKey=g actions=1 vis=PUBLIC))
@@ -24,6 +24,29 @@ DUMPSYS = """
 UI_XML = ('<hierarchy><node index="0" text="Make it your map" bounds="[0,0][1080,200]" />'
           '<node index="1" text="Skip" content-desc="" bounds="[800,100][960,172]" />'
           '<node index="2" text="" content-desc="Got it" bounds="[700,1700][1000,1800]" /></hierarchy>')
+
+
+class BundleTest(unittest.TestCase):
+    NAMES = ["com.example.apk", "config.arm64_v8a.apk", "config.armeabi_v7a.apk", "config.x86_64.apk",
+             "config.hdpi.apk", "config.xxhdpi.apk", "config.en.apk", "config.fr.apk", "icon.png"]
+
+    def test_picks_base_preferred_abi_density_and_every_language(self):
+        self.assertEqual(
+            ["com.example.apk", "config.x86_64.apk", "config.xxhdpi.apk", "config.en.apk", "config.fr.apk"],
+            apps.pick_splits(self.NAMES, "com.example", ["x86_64", "arm64-v8a"], 420))
+
+    def test_a_bundle_without_code_for_the_device_is_refused(self):
+        with self.assertRaisesRegex(LookupError, "x86_64 variant"):
+            apps.pick_splits(["com.example.apk", "config.armeabi_v7a.apk"], "com.example", ["x86_64", "arm64-v8a"], 420)
+
+    def test_a_bundle_without_its_base_apk_is_refused(self):
+        with self.assertRaises(LookupError):
+            apps.pick_splits(["config.en.apk"], "com.example", ["x86_64"], 420)
+
+    def test_density_buckets(self):
+        self.assertEqual("xxhdpi", apps.density_bucket(420))
+        self.assertEqual("mdpi", apps.density_bucket(160))
+        self.assertEqual("xxxhdpi", apps.density_bucket(700))
 
 
 class GeoTest(unittest.TestCase):

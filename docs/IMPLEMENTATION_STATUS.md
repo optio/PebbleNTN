@@ -24,11 +24,23 @@ is laid out. Its text is built in code, much of it from trip data. Clues for lat
 - Citymapper has the channels `channel_name_go_trip_progress` and `channel_name_go_get_off_alerts`,
   so GO progress and the get-off alert are probably separate notifications.
 
+**Route capture (emulator, London, 2026-11-29).** The harness now installs Play-only apps from a
+local x86_64 `.xapk` (`install <app> --bundle`), and opens each app's trip list by deep link.
+Picking a trip and GO is still manual. A manual GO run showed:
+- Transit's notification is a custom view. Its text extras say only "Transit GO", and the step
+  ("NOR", "in 3 minutes") is in the RemoteViews.
+- Citymapper's walking and cycling GO notification carries only "Arrive <time>".
+
+Neither has text the current rule engine can turn into turns. The details are in
+`tools/route-capture/README.md`.
+
 **Library versions.** No new library.
 
-**Commands executed.** `./gradlew :app:testDebugUnitTest`; `scripts/test-all.sh`.
+**Commands executed.** `./gradlew :app:testDebugUnitTest`; `scripts/test-all.sh`; the route-capture
+unit tests; manual GO runs on `PebbleNTN_Capture_API_37` (Windows emulator).
 
-**Known blockers.** No captures of either app's GO notifications yet.
+**Known blockers.** Transit needs custom-view text reading, which is a new app capability.
+Citymapper's ride steps (boarding, get-off alert) need a real trip.
 
 **Next atomic task.** Get a debug capture of a guided trip (walking leg, boarding, riding with
 stops left, transfer, arrival) for each app, then write `rules/bundled/{transit,citymapper}/`.
