@@ -7,9 +7,11 @@ import kotlinx.serialization.Serializable
  *
  * It holds only the documented selected fields. It deliberately has no place for PendingIntents,
  * actions, RemoteViews, icon images, people/contact identifiers or arbitrary extras — those are never
- * extracted, so they cannot be stored or exported. The one exception is narrow: for an app whose
- * rules map icons, the large icon is compared on the device with that app's own turn drawables, and
- * only the matched drawable's name is kept ([iconDrawable]), never the image (REQ-SEC-003, #74).
+ * extracted, so they cannot be stored or exported. Two narrow exceptions: for an app whose rules map
+ * icons, the large icon is compared on the device with that app's own turn drawables, and only the
+ * matched drawable's name is kept ([iconDrawable]), never the image (REQ-SEC-003, #74). For an app
+ * that draws its notification in a custom layout, the layout is applied off-screen and only the
+ * texts of its text views are kept ([customViewTexts]), never the RemoteViews (#128).
  */
 @Serializable
 data class NotificationSnapshot(
@@ -44,13 +46,24 @@ data class NotificationSnapshot(
     val iconDrawable: String? = null,
     /** Debug only: how the icon was matched, or why not ("no match: ambiguous …"). */
     val iconMatch: String? = null,
+    /**
+     * The texts of the app's custom notification layout (#128), keyed by each text view's id name
+     * (`main_instruction` → `in 3 minutes`), in layout order. Transit draws its GO step only there:
+     * its text extras say just "Transit GO". Rules read one with the field `customView.<name>`, or
+     * all of them joined with `customViewText`. Content like [title], so redacted the same way.
+     */
+    val customViewTexts: Map<String, String>? = null,
 ) {
+    /** Every [customViewTexts] value in layout order, joined with spaces; null when there are none. */
+    val customViewText: String?
+        get() = customViewTexts?.values?.filter { it.isNotBlank() }?.joinToString(separator = " ")?.takeIf { it.isNotEmpty() }
+
     /**
      * Text fields joined for rule matching. Rules reference `combinedText` (see the bundled
      * example ruleset) as well as the individual named fields.
      */
     val combinedText: String
-        get() = listOfNotNull(title, text, bigText, subText, summaryText, infoText)
+        get() = listOfNotNull(title, text, bigText, subText, summaryText, infoText, customViewText)
             .filter { it.isNotBlank() }
             .joinToString(separator = " ")
 }

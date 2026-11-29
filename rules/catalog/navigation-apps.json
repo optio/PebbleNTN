@@ -220,7 +220,7 @@
       "packageNames": [
         "com.thetransitapp.droid"
       ],
-      "hasOfficialRules": false,
+      "hasOfficialRules": true,
       "captureAvailable": true,
       "defaultEnabled": true
     },

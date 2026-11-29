@@ -57,7 +57,7 @@ class NavigationNotificationListenerService : NotificationListenerService() {
         // allowlisted, so content is never read for a disabled package (REQ-ANDROID-003).
         dispatcher.onPosted(sbn.packageName) {
             PostedNotification(
-                snapshot = NotificationSnapshotFactory.create(sbn, container.largeIconRecognizer),
+                snapshot = NotificationSnapshotFactory.create(sbn, container.largeIconRecognizer, container.customViewTextReader),
                 notificationKey = sbn.key,
                 tag = sbn.tag,
                 receivedAtMillis = System.currentTimeMillis(),

@@ -91,7 +91,7 @@ object RuleValidator {
 
     private fun checkArrivalClock(extractor: ArrivalClockExtractor, errors: MutableList<String>) {
         val where = "arrivalClock extractor"
-        if (extractor.field !in SnapshotFields.NAMES) errors.add("$where: unknown field '${extractor.field}'")
+        if (!SnapshotFields.isKnown(extractor.field)) errors.add("$where: unknown field '${extractor.field}'")
         if (extractor.group < 0) errors.add("$where: group must be 0 or more")
         extractor.pattern?.let { checkRegex(it, where, errors) }
     }

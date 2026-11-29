@@ -7,14 +7,19 @@ import com.pebblentn.app.notification.icon.LargeIconRecognizer
 
 /**
  * Builds a [NotificationSnapshot] from a notification by reading only the documented selected
- * extras. It never touches actions, content/PendingIntents, RemoteViews or unlisted extras, and reads
- * the large icon only through [LargeIconRecognizer], which keeps nothing but a drawable name
- * (REQ-SEC-003, #74). Callers must have already passed the package allowlist before invoking this.
+ * extras. It never touches actions, content/PendingIntents or unlisted extras. It reads the large
+ * icon only through [LargeIconRecognizer], which keeps nothing but a drawable name (REQ-SEC-003,
+ * #74), and a custom layout only through [CustomViewTextReader], which keeps nothing but its texts
+ * (#128). Callers must have already passed the package allowlist before invoking this.
  */
 object NotificationSnapshotFactory {
 
-    fun create(sbn: StatusBarNotification, iconRecognizer: LargeIconRecognizer? = null): NotificationSnapshot =
-        create(sbn.packageName, sbn.id, sbn.postTime, sbn.notification, iconRecognizer)
+    fun create(
+        sbn: StatusBarNotification,
+        iconRecognizer: LargeIconRecognizer? = null,
+        customViewReader: CustomViewTextReader? = null,
+    ): NotificationSnapshot =
+        create(sbn.packageName, sbn.id, sbn.postTime, sbn.notification, iconRecognizer, customViewReader)
 
     fun create(
         packageName: String,
@@ -22,6 +27,7 @@ object NotificationSnapshotFactory {
         postTimeMillis: Long,
         notification: Notification,
         iconRecognizer: LargeIconRecognizer? = null,
+        customViewReader: CustomViewTextReader? = null,
     ): NotificationSnapshot {
         val extras = notification.extras
         fun str(key: String): String? = extras?.getCharSequence(key)?.toString()?.takeIf { it.isNotEmpty() }
@@ -44,8 +50,13 @@ object NotificationSnapshotFactory {
             infoText = str(Notification.EXTRA_INFO_TEXT),
             progress = int(Notification.EXTRA_PROGRESS),
             progressMax = int(Notification.EXTRA_PROGRESS_MAX),
+            customViewTexts = readCustomView(customViewReader, packageName, notification),
         ).withIcon(recognizeIcon(iconRecognizer, packageName, notification))
     }
+
+    /** The custom layout's texts; a failure means none (the reader logs why), never a lost notification. */
+    internal fun readCustomView(reader: CustomViewTextReader?, packageName: String, notification: Notification): Map<String, String>? =
+        runCatching { reader?.read(packageName, notification) }.getOrNull()?.takeIf { it.isNotEmpty() }
 
     /**
      * The recognizer's result. A failure is kept as a diagnostic rather than dropped, so a shared log
