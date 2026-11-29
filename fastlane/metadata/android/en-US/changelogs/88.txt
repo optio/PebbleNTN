@@ -1,0 +1,4 @@
+• recover the notification listener and log its connection (#149)
+• HERE WeGo turn arrows from its notification icons (#146)
+• HERE WeGo distance and road from the notification text (#146)
+• CoMaps / Organic Maps compact road line without US route shields (#145)
