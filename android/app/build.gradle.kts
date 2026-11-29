@@ -90,8 +90,8 @@ android {
         minSdk = 31
         // Target SDK 36 (Android 16), the Play floor; verifyReleaseTargetSdk checks it at release time.
         targetSdk = 36
-        versionCode = 86
-        versionName = "0.0.86"
+        versionCode = 87
+        versionName = "0.0.87"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
