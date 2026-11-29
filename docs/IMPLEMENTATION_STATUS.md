@@ -2,6 +2,49 @@
 
 _Last updated: 2026-11-29_
 
+## Transit and Citymapper recognised, ready for captures (2026-11-29, #128, #129)
+
+**Milestone:** post-M12 catalog addition (app only; no rules, protocol or watchapp change).
+Branch `feat/transit-citymapper-128-129`.
+
+**Requirements being implemented.** Phase 1 of #128 and #129, as both issues ask: start as
+recognised (`hasOfficialRules: false`, `captureAvailable: true`) and switch to official rules once
+real captures validate them.
+- Catalog entries `transit` (`com.thetransitapp.droid`) and `citymapper`
+  (`com.citymapper.app.release`).
+- Both packages added to the manifest `<queries>`, and locked in `NavigationAppCatalogTest`. The
+  Play catalog keeps 30 packages, not counting the fixture publisher.
+- Users can enable either app, and record a debug capture during a GO trip for the rules.
+
+**Why no rules yet.** Public APKs read with `aapt2` (Transit 6.3.7, signed by The Transit App and
+Google Play; Citymapper 11.57.2, signed by Citymapper Ltd.) don't show how the ongoing notification
+is laid out. Its text is built in code, much of it from trip data. Clues for later:
+- Transit ships turn drawables `arrow_turn_{left,right,slight_*,sharp_*,u_turn_*}`, which a
+  `maneuverMap` could use if they turn out to be the notification's small icon.
+- Citymapper has the channels `channel_name_go_trip_progress` and `channel_name_go_get_off_alerts`,
+  so GO progress and the get-off alert are probably separate notifications.
+
+**Route capture (emulator, London, 2026-11-29).** The harness now installs Play-only apps from a
+local x86_64 `.xapk` (`install <app> --bundle`), and opens each app's trip list by deep link.
+Picking a trip and GO is still manual. A manual GO run showed:
+- Transit's notification is a custom view. Its text extras say only "Transit GO", and the step
+  ("NOR", "in 3 minutes") is in the RemoteViews.
+- Citymapper's walking and cycling GO notification carries only "Arrive <time>".
+
+Neither has text the current rule engine can turn into turns. The details are in
+`tools/route-capture/README.md`.
+
+**Library versions.** No new library.
+
+**Commands executed.** `./gradlew :app:testDebugUnitTest`; `scripts/test-all.sh`; the route-capture
+unit tests; manual GO runs on `PebbleNTN_Capture_API_37` (Windows emulator).
+
+**Known blockers.** Transit needs custom-view text reading, which is a new app capability.
+Citymapper's ride steps (boarding, get-off alert) need a real trip.
+
+**Next atomic task.** Get a debug capture of a guided trip (walking leg, boarding, riding with
+stops left, transfer, arrival) for each app, then write `rules/bundled/{transit,citymapper}/`.
+
 ## Google Maps going silent mid-drive: listener recovery and connection log (2026-11-29, #149)
 
 **Milestone:** post-M12 Android reliability fix (app only; no rules, protocol or watchapp change).

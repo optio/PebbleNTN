@@ -285,7 +285,112 @@ class VelaMaps(App):
         return False
 
 
-APPS = {a.app_id: a for a in (GoogleMaps(), OsmAnd(), OrganicMaps(), CoMaps(), VelaMaps())}
+class LocalBundle(Source):
+    """A Play-only app (#128, #129) has no public APK feed, so the person running the harness supplies
+    the app bundle: an `.xapk` (a zip of the base APK and its config splits, as APKPure serves it) or
+    a folder holding those APKs. Fetch the x86_64 variant: the capture image translates arm64 code
+    only, and a bundle with 32-bit ARM code alone won't install. Verify the base APK's signer before
+    installing (`apksigner verify --print-certs`)."""
+
+    def latest(self):
+        raise LookupError("a Play-only app installs from a local bundle: routecap.py install <app> --bundle <file.xapk|dir>")
+
+
+DENSITY_BUCKETS = ((120, "ldpi"), (160, "mdpi"), (213, "tvdpi"), (240, "hdpi"), (320, "xhdpi"), (480, "xxhdpi"),
+                   (640, "xxxhdpi"))
+
+
+def density_bucket(dpi: int) -> str:
+    """The resource bucket Android picks for a screen density: the nearest one at or above it."""
+    for limit, name in DENSITY_BUCKETS:
+        if dpi <= limit:
+            return name
+    return "xxxhdpi"
+
+
+def pick_splits(names: list[str], package: str, abis: list[str], dpi: int) -> list[str]:
+    """From a bundle's APK file names: the base APK, the split for the device's preferred ABI, the
+    one for its density, and every language split (so any scenario language works)."""
+    base = f"{package}.apk"
+    if base not in names:
+        raise LookupError(f"no {base} in the bundle")
+    picked = [base]
+    abi = next((f"config.{a.replace('-', '_')}.apk" for a in abis if f"config.{a.replace('-', '_')}.apk" in names), None)
+    has_abi_splits = any(re.fullmatch(r"config\.(x86(_64)?|arm64_v8a|armeabi(_v7a)?)\.apk", n) for n in names)
+    if has_abi_splits and not abi:
+        raise LookupError(f"the bundle has no native code for {', '.join(abis)}: fetch its x86_64 variant")
+    if abi:
+        picked.append(abi)
+    density = f"config.{density_bucket(dpi)}.apk"
+    if density in names:
+        picked.append(density)
+    picked += sorted(n for n in names if re.fullmatch(r"config\.[a-z]{2}\.apk", n))
+    return picked
+
+
+class BundledApp(App):
+    """A Play-only app installed from a local bundle (see LocalBundle)."""
+
+    source = LocalBundle()
+
+    def install(self, host, bundle: str | None = None) -> str:
+        if not bundle:
+            self.source.latest()  # raises with how to supply one
+        src = Path(bundle)
+        work = host.scratch_dir() / f"{self.package}-bundle"
+        if work.exists():
+            for f in work.iterdir():
+                f.unlink()
+        work.mkdir(exist_ok=True)
+        if src.is_dir():
+            for f in src.glob("*.apk"):
+                (work / f.name).write_bytes(f.read_bytes())
+        else:
+            import zipfile
+            with zipfile.ZipFile(src) as z:
+                for n in z.namelist():
+                    if n.endswith(".apk") and "/" not in n:
+                        (work / n).write_bytes(z.read(n))
+        abis = host.shell("getprop ro.product.cpu.abilist").strip().split(",")
+        dpi = int(re.search(r"(\d+)", host.shell("wm density")).group(1))
+        files = pick_splits(sorted(f.name for f in work.iterdir()), self.package, abis, dpi)
+        host.adb("install-multiple", "-r", "-g", *[host.to_host_path(work / f) for f in files], timeout=900)
+        return self.version(host) or "not installed"
+
+
+class Transit(BundledApp):
+    """Transit (#128). `transit://directions?from=<lat,lon>&to=<lat,lon>` opens the trip list (sent
+    again after the first-run privacy prompt, which drops it). GO exists only for trips with a transit
+    leg ("Start GO" on the trip), not for walking-only ones. Its GO notification is a custom view:
+    the text extras say only "Transit GO", and the step ("NOR" / "in 3 minutes") sits in the
+    RemoteViews, so the harness's dumpsys reader can't see it. Tapping a trip and GO isn't automated."""
+
+    app_id, package = "transit", "com.thetransitapp.droid"
+
+    def start_navigation(self, host, route: dict, mode: str) -> bool:
+        o, d = route["origin"], route["destination"]
+        uri = f"transit://directions?from={o['lat']},{o['lon']}&to={d['lat']},{d['lon']}"
+        out = host.shell(f'am start -a android.intent.action.VIEW -d "{uri}" {self.package}', check=False)
+        return "Error" not in out
+
+
+class Citymapper(BundledApp):
+    """Citymapper (#129). `citymapper://directions?endcoord=<lat,lon>&endname=<name>` opens the route
+    list from the current GPS fix (its `google.navigation:` handler only opens the home screen). A
+    Walk or Bike route then has a GO button. In walking and cycling GO its `trip-progress`
+    notification carries only "Arrive <time>" and an "End Trip" action. Choosing the route and GO
+    isn't automated."""
+
+    app_id, package = "citymapper", "com.citymapper.app.release"
+
+    def start_navigation(self, host, route: dict, mode: str) -> bool:
+        d = route["destination"]
+        uri = f"citymapper://directions?endcoord={d['lat']},{d['lon']}&endname=Destination"
+        out = host.shell(f'am start -a android.intent.action.VIEW -d "{uri}" {self.package}', check=False)
+        return "Error" not in out
+
+
+APPS = {a.app_id: a for a in (GoogleMaps(), OsmAnd(), OrganicMaps(), CoMaps(), VelaMaps(), Transit(), Citymapper())}
 
 
 def screen(host) -> str:

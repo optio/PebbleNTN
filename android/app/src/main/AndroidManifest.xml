@@ -44,6 +44,8 @@
         <package android:name="com.tomtom.speedcams.android.map" />
         <package android:name="ru.dublgis.dgismobile" />
         <package android:name="com.baidu.BaiduMap" />
+        <package android:name="com.thetransitapp.droid" />
+        <package android:name="com.citymapper.app.release" />
         <!-- Not navigation apps: the update card opens Obtainium when it is installed
              (REQ-ANDROID-020). Keep in sync with InstallSources.OBTAINIUM_PACKAGES. -->
         <package android:name="dev.imranr.obtainium" />
