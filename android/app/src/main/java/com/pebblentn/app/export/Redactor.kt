@@ -24,6 +24,8 @@ class Redactor(private val placeholder: String = PLACEHOLDER) {
         bigText = redactText(snapshot.bigText),
         summaryText = redactText(snapshot.summaryText),
         infoText = redactText(snapshot.infoText),
+        // View id names are the app's resource names, not content; only the texts are redacted (#128).
+        customViewTexts = snapshot.customViewTexts?.mapValues { (_, text) -> redactText(text).orEmpty() },
     )
 
     fun redactText(value: String?): String? {

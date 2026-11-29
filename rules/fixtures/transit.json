@@ -1,0 +1,131 @@
+{
+  "note": "Transit (com.thetransitapp.droid, #128). GO's notification is a custom layout (DecoratedCustomViewStyle): its text extras say only 'Transit GO', and PebbleNTN reads the layout's text views as customViewTexts, keyed by view id name (#128). The 'capture' fixture comes from the route-capture harness (Transit 6.0.10 on the Android 17 emulator, London, 2026-11-29; the shade showed the line 'NOR' and 'in 3 minutes' in 'main_instruction'). The others are synthetic. GO is offered only for trips with a transit leg. Walking legs, riding, transfers and arrival need a real trip's capture.",
+  "fixtures": [
+    {
+      "name": "go-wait-for-line",
+      "source": "capture",
+      "locale": "en-GB",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO",
+        "customViewTexts": {
+          "text": "NOR",
+          "main_instruction": "in 3 minutes"
+        }
+      },
+      "comment": "Waiting for the Northern line at Charing Cross (route-capture emulator, Transit 6.0.10). The text extras say only 'Transit GO'; the layout's 'text' view is the line and 'main_instruction' the wait.",
+      "expected": {
+        "maneuver": "TRANSIT",
+        "ruleId": "transit-go-departure-en",
+        "primaryText": "NOR",
+        "secondaryText": "in 3 minutes",
+        "noDistance": true
+      }
+    },
+    {
+      "name": "go-wait-one-minute",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO",
+        "customViewTexts": {
+          "text": "24",
+          "main_instruction": "in 1 minute"
+        }
+      },
+      "comment": "A bus a minute away: singular 'minute'.",
+      "expected": {
+        "maneuver": "TRANSIT",
+        "ruleId": "transit-go-departure-en",
+        "primaryText": "24",
+        "secondaryText": "in 1 minute"
+      }
+    },
+    {
+      "name": "go-wait-now",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO",
+        "customViewTexts": {
+          "text": "176",
+          "main_instruction": "now"
+        }
+      },
+      "comment": "The vehicle is due now.",
+      "expected": {
+        "maneuver": "TRANSIT",
+        "ruleId": "transit-go-departure-en",
+        "primaryText": "176",
+        "secondaryText": "now"
+      }
+    },
+    {
+      "name": "go-other-step",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO",
+        "customViewTexts": {
+          "text": "NOR",
+          "main_instruction": "Get off at Tottenham Court Road"
+        }
+      },
+      "comment": "A step whose wording isn't known yet falls back to the generic rule: the instruction as it is, the line below.",
+      "expected": {
+        "maneuver": "UNKNOWN",
+        "ruleId": "transit-go-step",
+        "primaryText": "Get off at Tottenham Court Road",
+        "secondaryText": "NOR"
+      }
+    },
+    {
+      "name": "go-wait-french",
+      "source": "synthetic",
+      "locale": "fr-FR",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO",
+        "customViewTexts": {
+          "text": "M1",
+          "main_instruction": "dans 3 minutes"
+        }
+      },
+      "comment": "Another language: the generic rule still shows the step.",
+      "expected": {
+        "maneuver": "UNKNOWN",
+        "ruleId": "transit-go-step",
+        "primaryText": "dans 3 minutes",
+        "secondaryText": "M1"
+      }
+    },
+    {
+      "name": "go-no-custom-layout",
+      "source": "synthetic",
+      "locale": "en-GB",
+      "packageName": "com.thetransitapp.droid",
+      "snapshot": {
+        "channelId": "default",
+        "template": "android.app.Notification$DecoratedCustomViewStyle",
+        "title": "Transit GO"
+      },
+      "comment": "Without the custom layout's texts (an older PebbleNTN, or the layout couldn't be read), 'Transit GO' alone shows nothing.",
+      "expected": {
+        "matched": false
+      }
+    }
+  ]
+}

@@ -118,4 +118,16 @@ class RuleValidatorTest {
         val json = ruleJson(output = """{"etaEpochSeconds":{"type":"arrivalClock","field":"bigText","pattern":"(\\d+:\\d+)","group":-1}}""")
         assertTrue(invalidErrors(json).any { it.contains("group must be 0 or more") })
     }
+
+    @Test
+    fun customViewFieldsAreKnownAndBadNamesAreNot() {
+        val ok = ruleJson(output = """{"etaEpochSeconds":{"type":"arrivalClock","field":"customView.main_instruction"}}""")
+        assertTrue(RuleValidator.validate(ok) is RuleValidationResult.Valid)
+        val joined = ruleJson(output = """{"etaEpochSeconds":{"type":"arrivalClock","field":"customViewText"}}""")
+        assertTrue(RuleValidator.validate(joined) is RuleValidationResult.Valid)
+        val bad = ruleJson(output = """{"etaEpochSeconds":{"type":"arrivalClock","field":"customView.not a name"}}""")
+        assertTrue(invalidErrors(bad).any { it.contains("unknown field") })
+        val empty = ruleJson(output = """{"etaEpochSeconds":{"type":"arrivalClock","field":"customView."}}""")
+        assertTrue(invalidErrors(empty).any { it.contains("unknown field") })
+    }
 }

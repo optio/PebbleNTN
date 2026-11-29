@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "transit-any-2026.11.29",
+  "minimumAppVersionCode": 89,
+  "createdAt": "2026-11-29T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "transit-go-step",
+      "comment": "Transit GO (#128): the notification is a custom layout (DecoratedCustomViewStyle). Its text extras say only 'Transit GO'; the step is in the layout's text views, read as customView.<id name> (route-capture emulator, Transit 6.0.10, London, 2026-11-29: 'text' = the line, 'main_instruction' = 'in 3 minutes'). Any language: the instruction on the road line and the layout's other text (the line) on the second line, no arrow, until real captures show every step's wording.",
+      "enabled": true,
+      "priority": 100,
+      "packageNames": [
+        "com.thetransitapp.droid"
+      ],
+      "locales": [],
+      "conditions": [
+        {
+          "field": "customView.main_instruction",
+          "operator": "exists"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "UNKNOWN"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "customView.main_instruction"
+        },
+        "secondaryText": {
+          "type": "fieldCopy",
+          "field": "customView.text"
+        }
+      }
+    }
+  ]
+}

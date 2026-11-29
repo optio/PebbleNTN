@@ -2,6 +2,48 @@
 
 _Last updated: 2026-11-29_
 
+## Transit GO from its custom notification layout (2026-11-29, #128)
+
+**Milestone:** post-M12 notification reading and rules (app only). Branch
+`feat/transit-custom-view-128`, stacked on `feat/citymapper-rules-129`.
+
+**Requirements being implemented.** #128, from the route-capture emulator run:
+- Transit GO's notification is a custom layout (`DecoratedCustomViewStyle`): its text extras say
+  only "Transit GO", and the step is in the layout's text views (the line `NOR` in `text`, "in 3
+  minutes" in `main_instruction`).
+- New `RemoteViewsTextReader` (behind `CustomViewTextReader`). For an allowlisted package with a
+  custom layout, it applies the collapsed RemoteViews off-screen on the listener's main thread,
+  falling back to the expanded ones when the collapsed layout has no text. It keeps only visible
+  text views' texts, keyed by id name, at most 24 of 200 characters (`CustomViewTexts`). A failure
+  means no texts, logged; the notification is still processed.
+- `NotificationSnapshot.customViewTexts`; `customViewText` joins them, and `combinedText` includes
+  them last. Rule fields `customView.<name>` and `customViewText` (`SnapshotFields.isKnown`, also
+  used by the validator). Debug detail shows them. Debug grouping counts them only when present, so
+  every other event keeps its key. The privacy-safe export redacts the texts like the title.
+- REQ-SEC-003 gains the second narrow exception (custom-layout texts only). Updated:
+  `PRIVACY_REVIEW.md`, Android.md, Database.md, ExportFormat.md, and RulesJSON.md (a new
+  "Rule fields" section).
+- Transit rules, `minimumAppVersionCode` 89:
+  - `any.json` `transit-go-step`: any step, the instruction on the road line and the line below,
+    no arrow.
+  - `en.json` `transit-go-departure-en`: "in N minutes" / "now", TRANSIT, the line on the road line
+    and the wait below.
+- Six fixtures, `TransitRulesRegressionTest`, the workbench (custom-view fields and the
+  regression) and `FixtureTextFitTest`. The catalog marks Transit as supported. README updated.
+
+**Library versions.** No new library.
+
+**Commands executed.** Targeted unit tests (`CustomViewTextsTest` including a real RemoteViews
+apply under Robolectric, `TransitRulesRegressionTest`, `RuleValidatorTest`,
+`DebugEventGroupingTest`, `RedactorTest`); `workbench.py regression`; `scripts/validate-rules.sh`;
+`scripts/test-all.sh`.
+
+**Known blockers.** Only the waiting step has been seen. Walking legs, riding, transfers and arrival
+need a real GO trip's debug capture (the debug detail now shows the layout's texts by name).
+
+**Next atomic task.** Merge #152 and the two stacked branches together; then capture a real trip with
+each app.
+
 ## Citymapper GO arrival time (2026-11-29, #129)
 
 **Milestone:** post-M12 rules addition (app only). Branch `feat/citymapper-rules-129`, stacked on

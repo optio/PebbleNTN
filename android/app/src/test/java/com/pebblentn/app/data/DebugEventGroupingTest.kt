@@ -72,4 +72,16 @@ class DebugEventGroupingTest {
         assertEquals("N m", DebugEventGrouping.numberless("1.234,5 m"))
         assertEquals("", DebugEventGrouping.numberless(null))
     }
+
+    @Test
+    fun customLayoutTextsCountButOnlyWhenPresent() {
+        val transit = card.copy(packageName = "com.thetransitapp.droid", title = "Transit GO", text = null, subText = null)
+        val waiting = transit.copy(customViewTexts = mapOf("text" to "NOR", "main_instruction" to "in 3 minutes"))
+        // Another wait groups with it (numbers aside); another step doesn't (#128).
+        assertEquals(key(waiting), key(waiting.copy(customViewTexts = mapOf("text" to "NOR", "main_instruction" to "in 2 minutes"))))
+        assertNotEquals(key(waiting), key(waiting.copy(customViewTexts = mapOf("text" to "NOR", "main_instruction" to "Get off now"))))
+        assertNotEquals(key(transit), key(waiting))
+        // An empty map is not "no custom layout", but a snapshot without one keeps its pre-#128 key.
+        assertEquals(key(card), key(card.copy(customViewTexts = null)))
+    }
 }

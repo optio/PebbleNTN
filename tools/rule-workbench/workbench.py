@@ -151,8 +151,15 @@ def cmd_promote(args) -> int:
 
 # --- test / regression (subset engine) ---------------------------------------------------------
 
+def custom_view_text(snap: dict):
+    """Mirror NotificationSnapshot.customViewText: a custom layout's texts in order, joined (#128)."""
+    texts = [t for t in (snap.get("customViewTexts") or {}).values() if t and t.strip()]
+    return " ".join(texts) or None
+
+
 def combined_text(snap: dict) -> str:
     parts = [snap.get(f) for f in ("title", "text", "bigText", "subText", "summaryText", "infoText")]
+    parts.append(custom_view_text(snap))
     return " ".join(p for p in parts if p)
 
 
@@ -178,6 +185,11 @@ def normalize_spaces(value):
 def field_value(snap: dict, name: str):
     if name == "combinedText":
         return normalize_spaces(combined_text(snap))
+    if name == "customViewText":
+        return normalize_spaces(custom_view_text(snap))
+    if name.startswith("customView."):
+        # A custom layout's text by its view id name (#128), as SnapshotFields resolves it.
+        return normalize_spaces((snap.get("customViewTexts") or {}).get(name[len("customView."):]))
     return normalize_spaces(snap.get(name))
 
 
@@ -496,7 +508,7 @@ def _regression_for(app: str) -> int:
 def cmd_regression(args) -> int:
     # Each bundled app with fixtures; a failure in any app fails the whole run.
     failed = 0
-    for app in ("google-maps", "comaps", "organic-maps", "osmand", "vela-maps", "here-wego", "citymapper"):
+    for app in ("google-maps", "comaps", "organic-maps", "osmand", "vela-maps", "here-wego", "citymapper", "transit"):
         failed |= _regression_for(app)
     return failed
 
