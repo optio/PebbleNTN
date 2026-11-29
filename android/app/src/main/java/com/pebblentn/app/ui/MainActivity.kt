@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                     onOpenDebugHistory = { navController.navigate("debug") },
                     onOpenRules = { navController.navigate("rules") },
                     onOpenNavigationApps = { navController.navigate("navigation-apps") },
-                    onRefreshApp = { container.notificationListenerRefresher.refresh() },
+                    onRefreshApp = container::reconnectNotificationAccess,
                     unmatchedCaptureCount = unmatchedCount,
                     onShareDiagnostics = { navController.navigate("share-diagnostics") },
                     updateAvailable = updateState.updateAvailable,

@@ -30,8 +30,9 @@ fun interface NotificationListenerRefresher {
  *    is wedged. The notification-access grant lives in a separate secure setting keyed by component
  *    name, so it survives the toggle; `DONT_KILL_APP` keeps our process and the visible UI alive.
  *
- * On success the platform calls `onListenerConnected`, which re-delivers the currently posted
- * notifications and re-discovers installed catalog apps (REQ-ANDROID-004 via
+ * On success the platform calls `onListenerConnected`, which replays the currently posted ongoing
+ * notifications (#149, [com.pebblentn.app.notification.NavigationNotificationListenerService]) and
+ * re-discovers installed catalog apps (REQ-ANDROID-004 via
  * [com.pebblentn.app.di.AppContainer.onListenerConnected]), so an in-progress navigation — or a
  * navigation app installed since the listener last connected — is picked up again.
  *

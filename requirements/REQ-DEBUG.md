@@ -55,3 +55,14 @@ So that a report shows where the running version came from (#119), every export 
 So that the When driving timing can be tuned from real trips (#132, REQ-ANDROID-024), the app SHALL keep a driving log in memory, the last 500 entries, one for each speed estimate and each decision: the time, the measured and planned speed in km/h (null when unknown), the driving speed in use in km/h, and the decision (`SAMPLE`, `HIDE`, `SHOW`, `KEPT_OPEN` or `RESET`). The log SHALL hold no notification text, street or place name. The privacy-safe and the full export SHALL carry it as `drivingLog`, oldest first, speeds rounded to one decimal; a rules-only export SHALL NOT. The export schema version is 6.
 
 **Acceptance:** Unit tests of the log (order, the oldest dropping after 500, no text field), of the export builder (the section in the privacy-safe and full exports, numbers, times and decision names only, none in rules-only, schema version 6) and of the exporter (both the full and the size-capped exports carry it).
+
+## REQ-DEBUG-017 — Connection log in exports
+So that a drive the app went silent on can be explained (#149), the app SHALL keep a connection log of the last 300 entries, each with a time, an event and, for a replay, a count. The events are:
+- `PROCESS_START`: the app process started.
+- `LISTENER_CONNECTED` and `LISTENER_DISCONNECTED`.
+- `ACTIVE_REPLAYED`: ongoing notifications of enabled apps were read again after a connect, with how many (REQ-ANDROID-012).
+- `USER_RECONNECT`: the user tapped Reconnect notification access.
+
+The log SHALL survive a process restart (it is kept in the app's private storage, which is not backed up), SHALL start empty when the stored log is unreadable, and SHALL hold no package name, notification key, notification text, street or place name. The privacy-safe and the full export SHALL carry it as `connectionLog`, oldest first; a rules-only export SHALL NOT. The export schema version is 8.
+
+**Acceptance:** Unit tests of the log (order, time and count, a new process reading what the previous one wrote, the oldest dropping at capacity, an unreadable or failing storage) and of the export builder (the section in the privacy-safe and full exports, times, event names and counts only, none in rules-only, schema version 8).

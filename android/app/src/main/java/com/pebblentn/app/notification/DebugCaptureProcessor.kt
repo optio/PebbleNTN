@@ -22,7 +22,10 @@ class DebugCaptureProcessor(
     private val localeProvider: () -> String? = { null },
     /** Invoked with the normalized instruction of a matched rule (forwarded to the watch). */
     private val onMatchedInstruction: suspend (NavigationInstruction) -> Unit = {},
-    /** Invoked when a source app's notification is removed (candidate session end). */
+    /**
+     * Invoked when the notification that carried the navigation is removed (#149), or any
+     * notification of the package while no navigation notification is known yet.
+     */
     private val onSessionEnded: suspend () -> Unit = {},
     /**
      * Invoked, after the instruction, with the raw speed fields of a notification that carries
@@ -30,6 +33,13 @@ class DebugCaptureProcessor(
      */
     private val onSpeedSample: suspend (SpeedSample) -> Unit = {},
 ) : NotificationProcessor {
+
+    /**
+     * The key of the notification whose last post gave an instruction (#149), in memory only. A
+     * navigation app posts other notifications too (Google Maps' traffic alerts); removing one of
+     * those must not stop the navigation on the watch. Accessed only from the serial queue.
+     */
+    private var navigationKey: String? = null
 
     override suspend fun onPosted(event: PostedNotification) {
         val evaluation = ruleEngine.evaluate(
@@ -40,7 +50,10 @@ class DebugCaptureProcessor(
         )
         debugHistory.recordPosted(event, evaluation)
         lastEligibleStore.record(event.snapshot.postTimeMillis)
-        evaluation.instruction?.let { onMatchedInstruction(it) }
+        evaluation.instruction?.let {
+            navigationKey = event.notificationKey
+            onMatchedInstruction(it)
+        }
         speedSampleOf(event.snapshot, hasInstruction = evaluation.instruction != null)?.let { onSpeedSample(it) }
     }
 
@@ -56,7 +69,12 @@ class DebugCaptureProcessor(
         )
     }
 
-    override suspend fun onRemoved(packageName: String) {
+    override suspend fun onRemoved(packageName: String, notificationKey: String?) {
+        val current = navigationKey
+        // Unknown on either side (no instruction since the app started, or no key): end as before,
+        // so a navigation is never left on the watch. Otherwise only the navigation notification.
+        if (current != null && notificationKey != null && notificationKey != current) return
+        navigationKey = null
         onSessionEnded()
     }
 }

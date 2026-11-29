@@ -1,6 +1,118 @@
 # Implementation Status
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-11-29_
+
+## Google Maps going silent mid-drive: listener recovery and connection log (2026-11-29, #149)
+
+**Milestone:** post-M12 Android reliability fix (app only; no rules, protocol or watchapp change).
+Branch `fix/listener-149`, stacked on `feat/here-wego-146` (#148), so #145, #146 and #149 can be
+merged to main together.
+
+**Requirements being implemented.** #149. The reporter's diagnostics exports (S23+, Android 17,
+One UI 9, Google Maps 26.46/26.47) show the navigation notification stops reaching the app part-way
+through drives since mid-November. Every card that did arrive matched, so the rules are not at
+fault. The cause (listener disconnected, process killed, or nothing delivered) can't be told from an
+export today.
+- REQ-ANDROID-012 automatic recovery:
+  - `onListenerDisconnected` requests a rebind.
+  - `onListenerConnected` replays the ongoing posted notifications through the privacy gate, oldest
+    first (`ActiveNotificationReplay`). Before, a running navigation waited for the next update, even
+    though the refresher's KDoc already promised a replay.
+- A removal ends the session only for the notification that last gave an instruction (by key, in
+  memory only). With no such notification known, or no key, it ends as before. Before, any removal
+  of a Google Maps notification (a traffic alert, say) sent Navigation stopped to the watch.
+- REQ-DEBUG-017: `ConnectionLogRepository`, the last 300 events, kept in private shared preferences
+  so it survives the process being killed. Events: `PROCESS_START`, `LISTENER_CONNECTED`,
+  `LISTENER_DISCONNECTED`, `ACTIVE_REPLAYED` (count) and `USER_RECONNECT`. Exported as
+  `connectionLog` in the privacy-safe and full modes; export schema 8.
+- The replay waits for the allowlist cache (`EnabledAppRepository.awaitCacheLoaded`). An emulator
+  test caught it: after the system restarted a killed process, it connected the listener before the
+  cache was built, and the replay saw every package as disabled.
+- The dashboard already shows the last eligible notification time, so no new UI.
+
+**Verified on the emulator** (`pebblentn-api34`, debug build plus fixture publisher), with the
+connection log read from the app's private storage:
+- Granting access logged `PROCESS_START`, `LISTENER_CONNECTED` and `ACTIVE_REPLAYED`.
+- Revoking and re-granting access logged `LISTENER_DISCONNECTED`, then `LISTENER_CONNECTED` and a
+  replay of the ongoing fixture (count 1).
+- A `kill -9` of the app process: the system restarted it, and the log shows `PROCESS_START`,
+  `LISTENER_CONNECTED` and a replay with count 1.
+
+**Library versions.** No new library.
+
+**Commands executed.** Targeted unit tests (`ConnectionLogRepositoryTest`,
+`ActiveNotificationReplayTest`, `DebugCaptureProcessorTest`, `NotificationDispatcherTest`,
+`ExportBuilderTest`, `DiagnosticExporterTest`, `EnabledAppRepositoryTest`);
+`scripts/validate-spec-assets.sh`; `scripts/test-all.sh`; the emulator checks above.
+
+**Known blockers.** The root cause isn't proven; the next failing drive's export, with the
+connection log, will show it.
+
+**Next atomic task.** Merge #148 and this branch; then a drive on the reporting phone and an export.
+
+## HERE WeGo support (2026-11-29, #146)
+
+**Milestone:** post-M12 new navigation app, bundled rules and catalog only (no engine, protocol or
+watchapp change). Branch `feat/here-wego-146`, which includes `fix/comaps-shields-145` (#147);
+merged to main as one PR (#148). A real drive is the production test; problems found there go to a
+new issue.
+
+**Requirements being implemented.** #146, from the same US beta tester's export (HERE WeGo 4.22,
+279 events, none shown on the watch). HERE WeGo's guidance card: title = the road of the next
+maneuver, text = only the distance; the turn is only in the large icon.
+- `rules/bundled/here-wego/any.json`: `here-wego-road-step` (100), road and distance in any
+  language, arrow from `iconDrawable`: 49 `notification_*` drawables of HERE WeGo 4.22.100 (turns,
+  bear, forks, exits, ramps, U-turns, roundabout exits 1-12 both directions, arrive; reroute and
+  ferry as UNKNOWN so they are never misread as a turn). Names read with `aapt2 dump resources`
+  from the APK (APKPure via EFF's `apkeep`, signer HERE Global BV checked); the resource files are
+  obfuscated but the names survive, which is all `getIdentifier` needs.
+- `en.json`: `here-wego-follow-route-en` (150, STRAIGHT), `here-wego-heading-en` (145, a compass
+  heading at the start, STRAIGHT), `here-wego-exit-en` (140, `Exit <n> / <town>`, compact text the
+  town, arrow from the icon).
+- Catalog `here-wego` → `hasOfficialRules: true` (the catalog test ties it to the bundled rules);
+  README line. 26 fixtures (14 for the icon map) (placeholders, guards for the service, empty and Android Auto cards),
+  `HereWegoRulesRegressionTest`, workbench regression and `FixtureTextFitTest` cover HERE WeGo.
+- Replaying the export: all 97 navigation cards match, none of the service, empty or Android Auto
+  cards.
+
+**Library versions.** No new library.
+
+**Commands executed.** `python3 tools/rule-workbench/workbench.py regression` (HERE WeGo 26/26);
+`scripts/validate-rules.sh`; `scripts/test-all.sh`.
+
+**Known blockers.** The icon match is unverified on a device: the APK is arm64-only, so it doesn't
+run on the x86_64 emulator, and the tester's export has no icon data (no rules then).
+
+**Next atomic task.** After release, a real drive with HERE WeGo (without Android Auto); a new
+issue for anything it finds.
+
+## CoMaps / Organic Maps compact road line on US roads (2026-11-29, #145)
+
+**Milestone:** post-M12 rules fix, bundled rules only (no engine, protocol or watchapp change).
+Branch `fix/comaps-shields-145`; it is released by the release workflow on merge.
+
+**Requirements being implemented.** #145, from a US beta tester's diagnostics export (CoMaps,
+en-US, Android 17, app 0.0.81 to 0.0.86). On US roads CoMaps' text carries route shields and
+signposts (`[54] <road>`, `[<ref>] [<ref> West] : <road>`, `<exit> : [<ref>] > <town>; <town>`),
+31 of the 74 matched cards. REQ-RULE-018 assumed the two apps give the street alone.
+- `compactText` in `comaps-navigation-step` and `organic-maps-navigation-step`: one `regexCapture`
+  on `text` that drops an exit number, the bracketed shields and a `:` before the road, or keeps
+  only the destinations after `>`. A plain street stays the same. Full (`primaryText`) is unchanged.
+- Ruleset versions `comaps-2026.11.29` and `organic-maps-2026.11.29`; `minimumAppVersionCode` 83
+  (the release that understands `compactText`, as REQ-RULE-019 asks).
+- 9 fixtures per app, with placeholder roads and towns; the CoMaps and Organic Maps Kotlin
+  regression tests now check `expected.compactText`. REQ-RULE-018 updated.
+- The same export's HERE WeGo cards (no rules, capture-only) went to #146: the turn is only in the
+  large icon and HERE WeGo's drawable names are not known yet.
+
+**Library versions.** No new library.
+
+**Commands executed.** `python3 tools/rule-workbench/workbench.py regression` (CoMaps 30/30,
+Organic Maps 21/21); `scripts/validate-rules.sh`; `scripts/test-all.sh`.
+
+**Known blockers.** None.
+
+**Next atomic task.** Merged together with #146 in #148.
 
 ## Google Maps rule fixes from diagnostics (2026-11-21, #143)
 

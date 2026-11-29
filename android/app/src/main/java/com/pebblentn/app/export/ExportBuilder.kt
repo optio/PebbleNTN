@@ -1,6 +1,7 @@
 package com.pebblentn.app.export
 
 import com.pebblentn.app.data.DebugEvent
+import com.pebblentn.app.data.ConnectionLogEntry
 import com.pebblentn.app.data.DrivingLogEntry
 import com.pebblentn.app.notification.NotificationSnapshot
 import com.pebblentn.app.rules.Rule
@@ -30,7 +31,8 @@ data class ExportMetadata(
     /**
      * 2 adds [appVersionCode] and the per-event versions (#84); 3 the grouped occurrences (#86); 4
      * [userAddedPackages] and the per-event [ExportedEvent.customPackage]; 5 [install] (#119); 6 the
-     * [ExportBundle.drivingLog] (#132); 7 [watchSettings] and [ExportedWatchOutput.compactText] (#134).
+     * [ExportBundle.drivingLog] (#132); 7 [watchSettings] and [ExportedWatchOutput.compactText] (#134); 8
+     * the [ExportBundle.connectionLog] (#149).
      */
     val schemaVersion: Int = SCHEMA_VERSION,
     val mode: String,
@@ -59,7 +61,7 @@ data class ExportMetadata(
     val watchSettings: Map<String, Int>? = null,
 ) {
     companion object {
-        const val SCHEMA_VERSION = 7
+        const val SCHEMA_VERSION = 8
     }
 }
 
@@ -175,6 +177,23 @@ data class ExportedDrivingEntry(
     }
 }
 
+/**
+ * One connection log entry (#149, REQ-DEBUG-017): when, the event (PROCESS_START,
+ * LISTENER_CONNECTED, LISTENER_DISCONNECTED, ACTIVE_REPLAYED, USER_RECONNECT) and, for a replay, how
+ * many ongoing notifications of enabled apps were read again. No text, so the same in every mode that
+ * has events.
+ */
+@Serializable
+data class ExportedConnectionEntry(
+    val timeMillis: Long,
+    val event: String,
+    val count: Int? = null,
+) {
+    companion object {
+        fun from(entry: ConnectionLogEntry) = ExportedConnectionEntry(entry.timeMillis, entry.event.name, entry.count)
+    }
+}
+
 @Serializable
 data class ExportBundle(
     val metadata: ExportMetadata,
@@ -182,6 +201,8 @@ data class ExportBundle(
     val events: List<ExportedEvent> = emptyList(),
     /** The When driving log, oldest first (#132 FR14.2): in the privacy-safe and full exports. */
     val drivingLog: List<ExportedDrivingEntry> = emptyList(),
+    /** Listener connects/disconnects and process starts, oldest first (#149): privacy-safe and full. */
+    val connectionLog: List<ExportedConnectionEntry> = emptyList(),
 )
 
 /**
@@ -208,6 +229,8 @@ class ExportBuilder(
         installRecord: InstallRecord = InstallRecord.UNKNOWN,
         /** The When driving log (#132 FR14); left out of a rules-only export. */
         drivingLog: List<DrivingLogEntry> = emptyList(),
+        /** The connection log (#149); left out of a rules-only export. */
+        connectionLog: List<ConnectionLogEntry> = emptyList(),
         /** The mirrored watch settings by name (#134 FR7.6), or null before any arrived. */
         watchSettings: Map<String, Int>? = null,
     ): String {
@@ -225,12 +248,13 @@ class ExportBuilder(
         val custom = userAddedPackages.values.flatten().toSet()
         // The log holds no text (FR14.1), so it needs no redaction and is the same in both modes.
         val driving = drivingLog.map(ExportedDrivingEntry::from)
+        val connections = connectionLog.map(ExportedConnectionEntry::from)
         val bundle = when (mode) {
             ExportMode.RULES_ONLY -> ExportBundle(metadata, userRules = userRules)
             ExportMode.PRIVACY_SAFE ->
-                ExportBundle(metadata, userRules, events.map { toExported(it, redact = true, custom) }, driving)
+                ExportBundle(metadata, userRules, events.map { toExported(it, redact = true, custom) }, driving, connections)
             ExportMode.FULL ->
-                ExportBundle(metadata, userRules, events.map { toExported(it, redact = false, custom) }, driving)
+                ExportBundle(metadata, userRules, events.map { toExported(it, redact = false, custom) }, driving, connections)
         }
         return json.encodeToString(ExportBundle.serializer(), bundle)
     }

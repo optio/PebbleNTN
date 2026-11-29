@@ -124,6 +124,12 @@ class AppContainer(context: Context) {
     val notificationListenerRefresher: NotificationListenerRefresher =
         SystemNotificationListenerRefresher(appContext)
 
+    /** The dashboard's Reconnect notification access: logged (#149), then the rebind. */
+    fun reconnectNotificationAccess() {
+        connectionLog.record(com.pebblentn.app.data.ConnectionEvent.USER_RECONNECT)
+        notificationListenerRefresher.refresh()
+    }
+
     /** What the update features do for [installSource] (REQ-ANDROID-020, REQ-ANDROID-022). */
     val updatePolicy: UpdatePolicy = UpdatePolicy.forSource(installSource)
 
@@ -177,6 +183,14 @@ class AppContainer(context: Context) {
     /** Speed estimates and hide/show decisions of When driving, for the diagnostics export (#132 FR14). */
     val drivingLog = com.pebblentn.app.data.DrivingLogRepository()
 
+    /**
+     * Listener connects/disconnects, process starts, replays and user reconnects (#149), kept in
+     * storage so a drive the app went silent on can be explained from a diagnostics export.
+     */
+    val connectionLog = com.pebblentn.app.data.ConnectionLogRepository(
+        com.pebblentn.app.data.SharedPreferencesConnectionLogStorage(appContext),
+    )
+
     val diagnosticExporter = DiagnosticExporter(
         debugHistory = debugHistoryRepository,
         userRules = userRuleRepository,
@@ -188,6 +202,8 @@ class AppContainer(context: Context) {
         installRecord = { installRecord },
         // #132: the When driving log, numbers only, in the privacy-safe and full exports.
         drivingLog = { drivingLog.snapshot() },
+        // #149: the connection log, times and event names only, in the privacy-safe and full exports.
+        connectionLog = { connectionLog.snapshot() },
         // #134 FR7.6: the mirrored watch settings, Directions text among them, in every mode.
         watchSettings = {
             watchSettingsMirror.state.value.mirror?.let { mirror ->
@@ -307,6 +323,7 @@ class AppContainer(context: Context) {
 
     /** Restore state, warm the caches, and begin listening for watch messages on app start. */
     fun start() {
+        connectionLog.record(com.pebblentn.app.data.ConnectionEvent.PROCESS_START)
         // A navigation app installed while we run must be picked up without a restart (REQ-ANDROID-004).
         com.pebblentn.app.system.NavigationAppInstallReceiver({ catalog.allPackageNames }, ::discoverInstalledApps)
             .register(appContext)
@@ -354,7 +371,7 @@ class AppContainer(context: Context) {
     /** Remove a user-added package name from a navigation app (FR5). */
     fun removeCustomPackage(appId: String, packageName: String) = effectiveCatalog.remove(appId, packageName)
 
-    /** Called when the listener connects: discover installed catalog apps. */
+    /** Called when the listener connects: discover installed catalog apps (the service then replays, #149). */
     fun onListenerConnected() = discoverInstalledApps()
 
     /**

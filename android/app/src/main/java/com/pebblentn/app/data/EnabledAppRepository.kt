@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /**
  * Owns which navigation apps are enabled, and answers the allowlist question for the listener.
@@ -47,6 +48,16 @@ class EnabledAppRepository(
     private var enabledPackages: Set<String> = emptySet()
 
     override fun isEnabled(packageName: String): Boolean = packageName in enabledPackages
+
+    private val cacheLoaded = MutableStateFlow(false)
+
+    /**
+     * Suspends until the allowlist cache was built once (#149). Right after a process start the
+     * cache is still empty, so the replay on connect would see every package as disabled.
+     */
+    suspend fun awaitCacheLoaded() {
+        cacheLoaded.first { it }
+    }
 
     /**
      * The catalog packages installed at the last [syncInstalledApps]; null before the first one. A
@@ -98,6 +109,7 @@ class EnabledAppRepository(
             .filter { rowsByAppId[it.appId]?.enabled == true }
             .flatMap { it.packageNames }
             .toSet()
+        cacheLoaded.value = true
     }
 
     /**

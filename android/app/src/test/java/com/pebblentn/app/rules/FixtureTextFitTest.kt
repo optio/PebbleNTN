@@ -28,6 +28,7 @@ class FixtureTextFitTest {
         "vela-maps" to listOf("en"),
         "organic-maps" to listOf("any"),
         "comaps" to listOf("any"),
+        "here-wego" to listOf("any", "en"),
     )
 
     private val families =
