@@ -27,11 +27,11 @@ class SetupProgressTest {
         assertFalse("our own test app is never offered", list.any { it.appId == "pebblentn-fixtures" })
         val withDirections = list.takeWhile { it.hasOfficialRules }.map { it.appId }
         // MicroG Maps uses the Google Maps rules (#113), so it has directions too.
-        assertEquals(listOf("comaps", "here-wego", "microg-maps", "organic-maps", "osmand", "vela-maps"), withDirections)
+        assertEquals(listOf("citymapper", "comaps", "here-wego", "microg-maps", "organic-maps", "osmand", "vela-maps"), withDirections)
         assertTrue("then capture-only apps", list.drop(withDirections.size).none { it.hasOfficialRules })
         // A Google Play install never offers MicroG Maps (#113) or Vela Maps (#120).
         val play = supportedNotInstalled(catalog.forGooglePlay(), installedAppIds = setOf("google-maps"))
-        assertEquals(listOf("comaps", "here-wego", "organic-maps", "osmand"), play.takeWhile { it.hasOfficialRules }.map { it.appId })
+        assertEquals(listOf("citymapper", "comaps", "here-wego", "organic-maps", "osmand"), play.takeWhile { it.hasOfficialRules }.map { it.appId })
     }
 
     @Test

@@ -29,6 +29,7 @@ class FixtureTextFitTest {
         "organic-maps" to listOf("any"),
         "comaps" to listOf("any"),
         "here-wego" to listOf("any", "en"),
+        "citymapper" to listOf("en"),
     )
 
     private val families =
@@ -56,6 +57,7 @@ class FixtureTextFitTest {
                     subText = snap.text("subText"),
                     bigText = snap.text("bigText"),
                     iconDrawable = snap.text("iconDrawable"),
+                    channelId = snap.text("channelId"),
                 )
                 val instruction = engine.evaluate(snapshot, rules, locale = fixture.text("locale")).instruction ?: continue
                 val name = "$app/${fixture.text("name")}"
