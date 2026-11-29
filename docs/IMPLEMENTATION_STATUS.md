@@ -1,6 +1,34 @@
 # Implementation Status
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-11-29_
+
+## CoMaps / Organic Maps compact road line on US roads (2026-11-29, #145)
+
+**Milestone:** post-M12 rules fix, bundled rules only (no engine, protocol or watchapp change).
+Branch `fix/comaps-shields-145`; it is released by the release workflow on merge.
+
+**Requirements being implemented.** #145, from a US beta tester's diagnostics export (CoMaps,
+en-US, Android 17, app 0.0.81 to 0.0.86). On US roads CoMaps' text carries route shields and
+signposts (`[54] <road>`, `[<ref>] [<ref> West] : <road>`, `<exit> : [<ref>] > <town>; <town>`),
+31 of the 74 matched cards. REQ-RULE-018 assumed the two apps give the street alone.
+- `compactText` in `comaps-navigation-step` and `organic-maps-navigation-step`: one `regexCapture`
+  on `text` that drops an exit number, the bracketed shields and a `:` before the road, or keeps
+  only the destinations after `>`. A plain street stays the same. Full (`primaryText`) is unchanged.
+- Ruleset versions `comaps-2026.11.29` and `organic-maps-2026.11.29`; `minimumAppVersionCode` 83
+  (the release that understands `compactText`, as REQ-RULE-019 asks).
+- 9 fixtures per app, with placeholder roads and towns; the CoMaps and Organic Maps Kotlin
+  regression tests now check `expected.compactText`. REQ-RULE-018 updated.
+- The same export's HERE WeGo cards (no rules, capture-only) went to #146: the turn is only in the
+  large icon and HERE WeGo's drawable names are not known yet.
+
+**Library versions.** No new library.
+
+**Commands executed.** `python3 tools/rule-workbench/workbench.py regression` (CoMaps 30/30,
+Organic Maps 21/21); `scripts/validate-rules.sh`; `scripts/test-all.sh`.
+
+**Known blockers.** None.
+
+**Next atomic task.** Merge; #146 needs HERE WeGo's drawable names (APK from a phone).
 
 ## Google Maps rule fixes from diagnostics (2026-11-21, #143)
 

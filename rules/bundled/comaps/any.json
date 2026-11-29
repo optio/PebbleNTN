@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "comaps-2026.10.7",
-  "minimumAppVersionCode": 1,
+  "rulesetVersion": "comaps-2026.11.29",
+  "minimumAppVersionCode": 83,
   "createdAt": "2026-07-30T00:00:00Z",
   "publisher": "PebbleNTN maintainers",
   "rules": [
@@ -15,7 +15,7 @@
         "app.comaps",
         "app.comaps.huawei"
       ],
-      "comment": "CoMaps: title = distance ('92 m'), text = road; the turn is only the large icon, never text. The app matches the icon against CoMaps' own turn drawables and puts the drawable name in iconDrawable (#74); this map makes it a maneuver, UNKNOWN without a match. Locale-agnostic. Road line from text only (#57).",
+      "comment": "CoMaps: title = distance ('92 m'), text = road; the turn is only the large icon, never text. The app matches the icon against CoMaps' own turn drawables and puts the drawable name in iconDrawable (#74); this map makes it a maneuver, UNKNOWN without a match. Locale-agnostic. Road line from text only (#57). compactText (#145): the road without US route shields ('[54] <road>' -> '<road>') or a signpost's destinations ('<exit> : [<ref>] > <town>' -> '<town>').",
       "conditions": [
         {
           "field": "title",
@@ -53,6 +53,12 @@
           "fields": [
             "text"
           ]
+        },
+        "compactText": {
+          "type": "regexCapture",
+          "field": "text",
+          "pattern": "^(?:[^>]*>\\s*)?(?:[^\\[\\]:>]*:\\s*(?=\\[))?(?:\\[[^\\]]*\\]\\s*)*(?::\\s*)?(\\S.*?)\\s*$",
+          "group": 1
         }
       }
     }

@@ -40,6 +40,8 @@ class ComapsRulesRegressionTest {
         val primaryText: String? = null,
         /** The road line must be empty (#57): a card with only a distance must not repeat it there. */
         val noPrimaryText: Boolean = false,
+        /** The compact road line (#145): the road without US route shields, or a signpost's destinations. */
+        val compactText: String? = null,
     )
 
     @Serializable
@@ -119,6 +121,9 @@ class ComapsRulesRegressionTest {
             }
             if (fixture.expected.noPrimaryText) {
                 assertEquals("fixture '${fixture.name}' road line must be empty", null, result.instruction.primaryText)
+            }
+            fixture.expected.compactText?.let { expected ->
+                assertEquals("fixture '${fixture.name}' compact road line", expected, result.instruction.compactText)
             }
         }
     }

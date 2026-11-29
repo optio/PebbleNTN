@@ -7,7 +7,7 @@
   "examples/protocol-definition.json": "a2ec2a596e2e6db74599e908cfd17b821ae146f46488ddb74c9d09f6af41d95e",
   "requirements/REQ-ANDROID.md": "a78909bf636e9ccde733cefc043a855f5de88a803f42f0c801bd24087bd28b64",
   "requirements/REQ-DEBUG.md": "6cf6599b22b6de6e93d4df9e4b05bc33b16e9b9ebf0c8aab5fe0c001347d6b08",
-  "requirements/REQ-RULES.md": "4cb2b434277884c602237116fe6f68035dbfe4ea8c95df652dc3304c127d9512",
+  "requirements/REQ-RULES.md": "f1e3deb7afff7f86656cf1ee32acacb7250f10dacf59d9b359f67abe053fa8a9",
   "requirements/REQ-SECURITY.md": "382a3cbcaead916d730e673839ca2a4468f7882dc64465e677e3ab5f9757335d",
   "requirements/REQ-WATCH.md": "090f2355506486c67c27324a54d58159ca1928df1a221703851c55ed9b6cf30a",
   "schemas/ruleset.schema.json": "406d91beb493b9be24463e0cca9aa98b3cfe4727bc565c08cb6df81c1a86b224",
