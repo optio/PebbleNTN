@@ -5,8 +5,9 @@ _Last updated: 2026-11-29_
 ## HERE WeGo support (2026-11-29, #146)
 
 **Milestone:** post-M12 new navigation app, bundled rules and catalog only (no engine, protocol or
-watchapp change). Branch `feat/here-wego-146`, stacked on `fix/comaps-shields-145` (#147); draft
-until a real drive confirms the arrows.
+watchapp change). Branch `feat/here-wego-146`, which includes `fix/comaps-shields-145` (#147);
+merged to main as one PR (#148). A real drive is the production test; problems found there go to a
+new issue.
 
 **Requirements being implemented.** #146, from the same US beta tester's export (HERE WeGo 4.22,
 279 events, none shown on the watch). HERE WeGo's guidance card: title = the road of the next
@@ -34,7 +35,8 @@ maneuver, text = only the distance; the turn is only in the large icon.
 **Known blockers.** The icon match is unverified on a device: the APK is arm64-only, so it doesn't
 run on the x86_64 emulator, and the tester's export has no icon data (no rules then).
 
-**Next atomic task.** A real drive with HERE WeGo (without Android Auto); then mark #148 ready.
+**Next atomic task.** After release, a real drive with HERE WeGo (without Android Auto); a new
+issue for anything it finds.
 
 ## CoMaps / Organic Maps compact road line on US roads (2026-11-29, #145)
 
@@ -62,7 +64,7 @@ Organic Maps 21/21); `scripts/validate-rules.sh`; `scripts/test-all.sh`.
 
 **Known blockers.** None.
 
-**Next atomic task.** Merge; #146 needs HERE WeGo's drawable names (APK from a phone).
+**Next atomic task.** Merged together with #146 in #148.
 
 ## Google Maps rule fixes from diagnostics (2026-11-21, #143)
 
