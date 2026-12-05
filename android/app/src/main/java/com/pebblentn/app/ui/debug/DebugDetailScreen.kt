@@ -254,6 +254,8 @@ private fun TechnicalDetails(event: DebugEvent) {
         // What the large-icon recognizer made of the icon (#74, #83).
         Field(stringResource(R.string.debug_field_icon_drawable), snap.iconDrawable)
         Field(stringResource(R.string.debug_field_icon_match), snap.iconMatch)
+        // A custom layout's texts by view name (#128), the names rules use as customView.<name>.
+        Field(stringResource(R.string.debug_field_custom_view), snap.customViewTexts?.entries?.joinToString("\n") { (name, text) -> "$name: $text" })
     }
     // The versions it was recorded with (#84); absent on events from before they were stored.
     Field(stringResource(R.string.debug_field_pebblentn_version), versionLabel(event.versions.appVersionName, event.versions.appVersionCode))

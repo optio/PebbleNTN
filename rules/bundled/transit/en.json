@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "transit-en-2026.11.29",
+  "minimumAppVersionCode": 89,
+  "createdAt": "2026-11-29T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "transit-go-departure-en",
+      "comment": "Transit GO (#128), waiting for a vehicle: main_instruction 'in 3 minutes' (or 'in 1 minute', 'now'), the line ('NOR') in the 'text' view (route-capture emulator, Transit 6.0.10, London, 2026-11-29; the app showed 'Wait for the NOR'). TRANSIT, the line on the road line, the wait on the second line.",
+      "enabled": true,
+      "priority": 150,
+      "packageNames": [
+        "com.thetransitapp.droid"
+      ],
+      "locales": [
+        "en"
+      ],
+      "conditions": [
+        {
+          "field": "customView.main_instruction",
+          "operator": "regex",
+          "value": "(?i)^\\s*(?:in\\s+\\d+\\s+min(?:ute)?s?|now)\\s*$"
+        },
+        {
+          "field": "customView.text",
+          "operator": "exists"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "TRANSIT"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "customView.text"
+        },
+        "secondaryText": {
+          "type": "fieldCopy",
+          "field": "customView.main_instruction"
+        }
+      }
+    }
+  ]
+}

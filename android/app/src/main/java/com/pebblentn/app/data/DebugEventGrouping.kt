@@ -42,7 +42,9 @@ object DebugEventGrouping {
             versions.sourceAppVersionCode?.toString().orEmpty(),
             versions.rulesetVersions.orEmpty(),
         )
-        return Hashing.sha256Hex(parts.joinToString(SEPARATOR))
+        // A custom layout's texts (#128) only when present, so every other event keeps its key.
+        val custom = snapshot.customViewTexts?.entries?.joinToString(SEPARATOR) { (name, text) -> name + "=" + numberless(text) }
+        return Hashing.sha256Hex((if (custom == null) parts else parts + custom).joinToString(SEPARATOR))
     }
 
     private const val SEPARATOR = "\u001f"
