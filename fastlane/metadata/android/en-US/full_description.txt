@@ -1,21 +1,38 @@
-PebbleNTN — Pebble Notification To Navigation — puts the turn-by-turn directions from your phone's navigation app onto your Pebble watch, so you don't have to reach for your phone while you ride, walk or drive.
+PebbleNTN - Pebble Notification To Navigation - puts the turn-by-turn directions from your phone's navigation app onto your Pebble watch, so you don't have to reach for your phone while you ride, walk or drive.
 
-It works by reading your navigation app's notifications on the phone and sending the next step to the watch: distance, road name, and — depending on the app — the maneuver arrow and ETA. Nothing is sent to any server — the notification is parsed on your device and forwarded to your paired Pebble over the local connection.
+It works by reading your navigation app's notifications on the phone and sending the next step to the watch: distance, road name, and depending on the app the maneuver arrow and ETA. Nothing is sent to any server as the notifications are parsed on your device and forwarded to your paired Pebble over the local connection.
 
 Supported navigation apps:
 
-* Google Maps (English plus German, French, Spanish, Italian and Dutch) — maneuver arrow, distance, road and ETA
-* Organic Maps — distance and road; the watch shows a neutral turn marker (no ETA)
-* CoMaps — distance and road; the watch shows a neutral turn marker (no ETA)
-* OsmAnd — distance and road; the watch shows a neutral turn marker (no ETA)
+* Google Maps
+* Organic Maps
+* CoMaps
+* OsmAnd
+* HERE WeGo
 
-Full maneuver arrows and ETA for these apps depend on data they don't currently put in the notification text; support may improve in a future update.
+Also recognised, so you can add your own rules or share a capture to help add official support:
+
+* Waze
+* Sygic GPS Navigation
+* TomTom GO Navigation
+* TomTom AmiGO
+* Magic Earth
+* Maps.me
+* Mapy.com
+* Petal Maps
+* Yandex Navigator
+* Yandex Maps
+* 2GIS
+* Amap (Gaode)
+* Baidu Maps
+* Transit
+* Citymapper
 
 PebbleNTN recognises each app's notifications with a small, declarative rule set that ships with the app, so support for more apps can come in future releases. You can write your own rules for an unsupported app, or share an anonymised capture log to help add official support.
 
 Features:
 
-* Next maneuver, distance, road and ETA on the watch (maneuver icon and ETA are currently Google Maps only — see supported apps above)
+* Next maneuver, distance, road and ETA on the watch
 * Automatic watchapp launch when navigation starts (configurable in settings)
 * Three arrow styles, accent colours, and light or dark themes
 * Metric or imperial units, left- or right-hand arrow layout
@@ -23,8 +40,7 @@ Features:
 * No ads, no tracking, no account
 
 Permissions:
-
 * Notification access — to read the navigation app's turn-by-turn notification (this is the core function)
-* Internet — not used on Google Play installs, which get their updates from Google Play. Installs from GitHub, F-Droid or Obtainium use it only for an optional check for a newer version on GitHub (when you tap Check for updates, or weekly if you turn it on); it sends no personal data
+* Internet - not used on Google Play installs, which get their updates from Google Play. Installs from GitHub, F-Droid or Obtainium use it only for an optional check for a newer version on GitHub (when you tap Check for updates, or weekly if you turn it on); it sends no personal data
 
-Requires a paired Pebble watch and the Pebble/Rebble companion app installed on the phone. The matching Pebble watchapp is distributed separately (Rebble app store / .pbw).
+Requires a paired Pebble watch and the Pebble/Rebble companion app installed on the phone. The matching Pebble watchapp is distributed separately (Pebble/Rebble app store .pbw).

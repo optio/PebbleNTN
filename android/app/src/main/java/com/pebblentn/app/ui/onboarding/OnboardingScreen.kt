@@ -1,6 +1,8 @@
 package com.pebblentn.app.ui.onboarding
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +43,7 @@ fun OnboardingScreen(
     /** Where this app was installed from; picks the disclosure's network sentence (REQ-ANDROID-022). */
     installSource: InstallSource = InstallSource.GITHUB,
 ) {
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+    Scaffold(modifier = modifier.fillMaxSize(), contentWindowInsets = WindowInsets.safeDrawing) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
