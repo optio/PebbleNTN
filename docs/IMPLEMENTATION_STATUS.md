@@ -1,6 +1,45 @@
 # Implementation Status
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-05_
+
+## HERE WeGo arrows from the small icon (2026-12-05, #156)
+
+**Milestone:** post-M12 fix to the icon recognizer (app only; no rule, engine, protocol or watchapp
+change). Branch `fix/here-small-icon-156`.
+
+**Requirements being implemented.** #156, from the US beta tester's export of Dec 4 (app 0.0.88,
+HERE WeGo 4.22.100). It is the first real drive since #146. Every HERE WeGo navigation card matched
+and showed road and distance, but went to the watch as `UNKNOWN`. Every snapshot said
+`no match: no large icon`.
+- Cause, read statically from the HERE WeGo 4.22.110 APK (signer HERE Global BV, `dexdump`):
+  `NavigationManagerHandler.sendGuidanceTBTNotification` sets
+  `setSmallIcon(DirectionInfo.getCarIcon())`, where the id is `"notification_" +
+  snake_case(actionName)`, looked up by name. It never calls `setLargeIcon`. Those names are the
+  ones `here-wego/any.json` maps.
+- `RuleDrivenLargeIconRecognizer` keeps the large icon first. When the large icon is missing or
+  does not match, it tries the small icon:
+  - a resource icon by its name (`SmallIconNames`): a drawable of the posting package or its
+    family root, exact, image not loaded;
+  - any other small icon by pixels, like a large icon.
+  The diagnostic says which, e.g. `notification_left_turn 0.0 (small icon, by name)`, or
+  `no large icon; small icon <name> is not a turn`. `IconMatch.Matched.source` is new.
+- REQ-SEC-003 and `PRIVACY_REVIEW.md` extend the icon exception to the small icon (name only for a
+  resource of the navigation app). The HERE WeGo rule comment is corrected.
+- Tests: `SmallIconNamesTest` (by name, logo, other package, mipmap, family root, bundled HERE
+  names) and `RuleDrivenLargeIconRecognizerTest` (real notifications under Robolectric, with
+  native graphics: small icon by name, large icon still wins, no icon rule means no icon read).
+
+**Library versions.** No new library.
+
+**Commands executed.** Diagnostics analysis (Python); `apkeep` 1.1.0 (APKPure, static analysis
+only), `apksigner verify`, `aapt2 dump badging`, `dexdump`; targeted unit tests; validate-spec-assets,
+validate-rules; `scripts/test-all.sh`.
+
+**Known blockers.** No device test: the HERE WeGo APK is arm64-only and there is no x86_64
+emulator run for it. A real drive is the production test.
+
+**Next atomic task.** After release, a HERE WeGo drive. The export should show
+`notification_* 0.0 (small icon, by name)` and arrows on the watch.
 
 ## Transit GO from its custom notification layout (2026-11-29, #128)
 

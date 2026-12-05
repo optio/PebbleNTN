@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.Icon
 import com.pebblentn.app.catalog.RuleFamilies
 import java.util.concurrent.ConcurrentHashMap
 
@@ -80,7 +81,11 @@ class AppIconReferences(
     companion object {
         /** The notification's large icon as an alpha mask, or null when it has none. */
         fun largeIconAlpha(context: Context, notification: Notification): AlphaImage? =
-            notification.getLargeIcon()?.let { icon -> runCatching { icon.loadDrawable(context) }.getOrNull() }?.let(::alphaOf)
+            notification.getLargeIcon()?.let { iconAlpha(context, it) }
+
+        /** [icon] drawn as an alpha mask, or null when it cannot be loaded. */
+        fun iconAlpha(context: Context, icon: Icon): AlphaImage? =
+            runCatching { icon.loadDrawable(context) }.getOrNull()?.let(::alphaOf)
 
         private fun alphaOf(drawable: Drawable): AlphaImage? {
             val bitmap = (drawable as? BitmapDrawable)?.bitmap ?: run {

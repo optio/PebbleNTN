@@ -7,7 +7,7 @@
   "rules": [
     {
       "id": "here-wego-road-step",
-      "comment": "HERE WeGo (#146): GUIDANCE_CHANNEL card, title = the road of the next maneuver, text = only the distance ('120 ft', '1.1 mi'). The turn is only in the large icon: the arrow comes from iconDrawable, mapped from HERE WeGo 4.22's notification_* drawables. Any language. Service cards ('Voice navigation'), empty cards and 'Connected to your car' have no distance text and stay unmatched.",
+      "comment": "HERE WeGo (#146): GUIDANCE_CHANNEL card, title = the road of the next maneuver, text = only the distance ('120 ft', '1.1 mi'). The turn is only in the icon: HERE WeGo sets its notification_* drawable as the small icon (no large icon), recognised by name (#156), and the arrow comes from iconDrawable, mapped from HERE WeGo 4.22's notification_* drawables. Any language. Service cards ('Voice navigation'), empty cards and 'Connected to your car' have no distance text and stay unmatched.",
       "enabled": true,
       "priority": 100,
       "packageNames": [
