@@ -175,6 +175,10 @@ class AppContainer(context: Context) {
             families = ruleFamilies,
         )
 
+    /** Reads the texts of a custom notification layout, such as Transit GO's (#128). */
+    val customViewTextReader: com.pebblentn.app.notification.CustomViewTextReader =
+        com.pebblentn.app.notification.RemoteViewsTextReader(appContext)
+
     /** Bundled official rules, for the Rules screen's official tab. */
     val bundledOfficialRules: List<Rule> get() = assetRuleRepository.current().bundled
 

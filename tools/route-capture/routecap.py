@@ -7,6 +7,7 @@ GitHub issue per app (created, or updated if one is open).
 
   routecap.py setup                       Install SDK tools, emulator and system image; create the AVD.
   routecap.py install <app>...            Install a recent build of each app into the running emulator.
+  routecap.py install <app> --bundle F    Install a Play-only app (Transit, Citymapper) from a local .xapk.
   routecap.py fetch-routes                Fetch and cache the track of every route and mode.
   routecap.py run <scenario.json>         Boot, drive every scenario, write captures and the report.
   routecap.py report <run.json>           Re-evaluate a saved run with the current rules.
@@ -57,8 +58,12 @@ def cmd_setup(args) -> int:
 
 def cmd_install(args) -> int:
     h = hostmod.detect()
+    if args.bundle and len(args.apps) != 1:
+        raise SystemExit("--bundle installs one app at a time")
     for app_id in args.apps:
-        print(f"{app_id}: {apps.APPS[app_id].install(h)}")
+        app = apps.APPS[app_id]
+        version = app.install(h, args.bundle) if isinstance(app, apps.BundledApp) else app.install(h)
+        print(f"{app_id}: {version}")
     return 0
 
 
@@ -292,7 +297,8 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("setup"); s.add_argument("--avd", default=AVD); s.add_argument("--image", default=IMAGE); s.set_defaults(func=cmd_setup)
-    s = sub.add_parser("install"); s.add_argument("apps", nargs="+", choices=sorted(apps.APPS)); s.set_defaults(func=cmd_install)
+    s = sub.add_parser("install"); s.add_argument("apps", nargs="+", choices=sorted(apps.APPS))
+    s.add_argument("--bundle", help="a Play-only app's .xapk or folder of split APKs (x86_64 variant)"); s.set_defaults(func=cmd_install)
     s = sub.add_parser("fetch-routes"); s.add_argument("--refresh", action="store_true"); s.set_defaults(func=cmd_fetch_routes)
     s = sub.add_parser("run"); s.add_argument("scenarios"); s.add_argument("--avd", default=AVD)
     s.add_argument("--publish", action="store_true", help="create/update the GitHub issue per app")

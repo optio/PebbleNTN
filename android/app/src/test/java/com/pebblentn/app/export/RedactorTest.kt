@@ -69,4 +69,18 @@ class RedactorTest {
         assertEquals("Turn right", out.title)
         assertFalse(out.subText!!.contains("Elm"))
     }
+
+    @Test
+    fun customLayoutTextsAreRedactedButTheirNamesKept() {
+        val snapshot = com.pebblentn.app.notification.NotificationSnapshot(
+            packageName = "com.thetransitapp.droid",
+            notificationId = 1,
+            title = "Transit GO",
+            customViewTexts = mapOf("main_instruction" to "Get off at Elm Street", "text" to "24"),
+        )
+        val redacted = redactor.redact(snapshot).customViewTexts!!
+        assertEquals(listOf("main_instruction", "text"), redacted.keys.toList())
+        assertFalse(redacted.getValue("main_instruction").contains("Elm"))
+        assertEquals("24", redacted.getValue("text"))
+    }
 }

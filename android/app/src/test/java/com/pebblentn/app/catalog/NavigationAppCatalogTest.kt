@@ -70,6 +70,8 @@ class NavigationAppCatalogTest {
             "com.tomtom.speedcams.android.map" to "tomtom-amigo",
             "ru.dublgis.dgismobile" to "two-gis",
             "com.baidu.BaiduMap" to "baidu-maps",
+            "com.thetransitapp.droid" to "transit", // Transit (#128)
+            "com.citymapper.app.release" to "citymapper", // Citymapper (#129)
         )
         for ((pkg, appId) in expected) {
             val entry = catalog.entryForPackage(pkg)
@@ -286,7 +288,7 @@ class NavigationAppCatalogTest {
             maps.packageNames,
         )
         // The fixture publisher aside, nothing is lost: Vela Maps stays, hidden (#120).
-        assertEquals(28, play.allPackageNames.size - 1)
+        assertEquals(30, play.allPackageNames.size - 1)
         assertEquals(
             NavigationAppCatalog.parse(bundledCatalogJson()).ruleFamilies().familyOf("com.google.android.apps.maps"),
             play.ruleFamilies().familyOf("com.google.android.apps.maps"),

@@ -97,6 +97,33 @@ only the Vela Maps plan does.
 | CoMaps | Codeberg release (`app.comaps`) | A fork of Organic Maps: the same driver with the `cm://` scheme |
 | Vela Maps | GitHub release (`app.vela`): the newest **stable** one, skipping the nightlies and the rolling `canary` pre-release; its `vela-maps-x86_64.apk`, or the single `vela-maps-v<version>.apk` when a release has only one | `google.navigation:q=<lat>,<lon>&mode=d\|b\|w`, else `geo:<lat>,<lon>?q=<lat>,<lon>`; then the preview's **Start** and the welcome screen's **Get started** by text. **Open points** until the first run (#120): whether the link starts guidance or opens a preview (Vela makes it a setting), whether `mode` is honoured, which router writes the instructions, whether routing works online in the emulator or needs a downloaded region, and whether it runs on the Android 17 image. Its English rules match an English system language only |
 
+### Play-only apps from a local bundle: Transit and Citymapper (#128, #129)
+
+These apps have no public APK feed, so `install` takes the bundle you supply:
+
+```sh
+./routecap.py install transit --bundle path/to/com.thetransitapp.droid.xapk
+./routecap.py install citymapper --bundle path/to/com.citymapper.app.release.xapk
+```
+
+An `.xapk` (APKPure's zip of a base APK and its config splits), or a folder of those APKs. The
+installer picks the base APK, the split for the emulator's ABI and density, and every language
+split. Fetch the **x86_64** variant (for example `apkeep -d apk-pure -o arch=x86_64,…`): the
+capture image translates arm64 code only, so a bundle with only 32-bit ARM code is refused. Check
+the base APK's signer with `apksigner verify --print-certs` before installing. If the install fails
+with "not enough space", clear the map apps first (`pm clear` on OsmAnd, Organic Maps and CoMaps):
+their offline maps fill the 7.7 GB data partition.
+
+The drivers only open the trip list (`transit://directions?from=…&to=…`,
+`citymapper://directions?endcoord=…`). Choosing a trip and tapping GO is still manual, and no
+scenario plan exists yet. The reason is what a first manual run in London (2026-11-29, Transit
+6.0.10, Citymapper 11.56.1) showed:
+
+| App | GO notification | What PebbleNTN can read today |
+|---|---|---|
+| Transit | Channel `default`, `DecoratedCustomViewStyle`. The text extras say only `Transit GO`. The step is in the custom RemoteViews: "NOR" (the line) and "in 3 minutes" (view id `main_instruction`). GO exists only for trips with a transit leg. | Since #128, the custom layout's texts by view name (`customView.main_instruction`, `customView.text`). The harness's dumpsys reader still sees only the title. |
+| Citymapper | Channel `trip-progress`, title `Arrive 6:21 PM`, empty text, an "End Trip" action. Walking and cycling GO, over 5 and 4 minutes of simulated movement, never put a step in it. A separate get-off-alert channel exists but wasn't triggered: it needs a real ride. | The arrival time (`citymapper-go-arrival-en`, #129). |
+
 ## Known limits
 
 - **Which Google Maps card you get varies.** Google Maps has two layouts. The *classic* card has title `70 m`, text `<road>`, no turn word, and the direction only in its icon (#59). The *ProgressStyle* card has title `200 m · Turn left onto …` and subText `Arrive 3:12 AM`, like on real phones. Manual tests on fresh emulators (Android 14 / 16 / 17) only ever got the classic card. The first harness run on the Android 17 image (Maps 26.14, after per-app language and permissions were set) got the ProgressStyle card throughout. Google presumably decides the layout per install, so the report records the template of every capture. The harness reads no icons, so a classic card matches with the fallback arrow (UNKNOWN) and the report lists it under "Recognised only by a fallback rule" (#83).

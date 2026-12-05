@@ -4,11 +4,20 @@ import com.pebblentn.app.notification.NotificationSnapshot
 
 /** Resolves a rule `field` name to a value from a [NotificationSnapshot]. Unknown fields → null. */
 object SnapshotFields {
-    /** Every field name [resolve] knows; the rule validator rejects others where it checks fields. */
+    /** Every fixed field name [resolve] knows; see [isKnown] for the `customView.<name>` family. */
     val NAMES: Set<String> = setOf(
         "packageName", "title", "text", "subText", "bigText", "summaryText", "infoText",
-        "category", "channelId", "template", "combinedText", "iconDrawable",
+        "category", "channelId", "template", "combinedText", "iconDrawable", "customViewText",
     )
+
+    /** A custom layout's text by its view id name (#128): `customView.main_instruction`. */
+    const val CUSTOM_VIEW_PREFIX = "customView."
+
+    private val customViewName = Regex("[A-Za-z_][A-Za-z0-9_]*")
+
+    /** Whether [field] names a field [resolve] knows; the rule validator rejects others where it checks fields. */
+    fun isKnown(field: String): Boolean =
+        field in NAMES || (field.startsWith(CUSTOM_VIEW_PREFIX) && customViewName.matches(field.removePrefix(CUSTOM_VIEW_PREFIX)))
 
     fun resolve(snapshot: NotificationSnapshot, field: String): String? = when (field) {
         "packageName" -> snapshot.packageName
@@ -23,7 +32,8 @@ object SnapshotFields {
         "template" -> snapshot.template
         "combinedText" -> snapshot.combinedText
         "iconDrawable" -> snapshot.iconDrawable
-        else -> null
+        "customViewText" -> snapshot.customViewText
+        else -> if (field.startsWith(CUSTOM_VIEW_PREFIX)) snapshot.customViewTexts?.get(field.removePrefix(CUSTOM_VIEW_PREFIX)) else null
     }?.let(::normalizeSpaces)
 
     /**

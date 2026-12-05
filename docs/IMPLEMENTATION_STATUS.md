@@ -2,6 +2,116 @@
 
 _Last updated: 2026-11-29_
 
+## Transit GO from its custom notification layout (2026-11-29, #128)
+
+**Milestone:** post-M12 notification reading and rules (app only). Branch
+`feat/transit-custom-view-128`, stacked on `feat/citymapper-rules-129`.
+
+**Requirements being implemented.** #128, from the route-capture emulator run:
+- Transit GO's notification is a custom layout (`DecoratedCustomViewStyle`): its text extras say
+  only "Transit GO", and the step is in the layout's text views (the line `NOR` in `text`, "in 3
+  minutes" in `main_instruction`).
+- New `RemoteViewsTextReader` (behind `CustomViewTextReader`). For an allowlisted package with a
+  custom layout, it applies the collapsed RemoteViews off-screen on the listener's main thread,
+  falling back to the expanded ones when the collapsed layout has no text. It keeps only visible
+  text views' texts, keyed by id name, at most 24 of 200 characters (`CustomViewTexts`). A failure
+  means no texts, logged; the notification is still processed.
+- `NotificationSnapshot.customViewTexts`; `customViewText` joins them, and `combinedText` includes
+  them last. Rule fields `customView.<name>` and `customViewText` (`SnapshotFields.isKnown`, also
+  used by the validator). Debug detail shows them. Debug grouping counts them only when present, so
+  every other event keeps its key. The privacy-safe export redacts the texts like the title.
+- REQ-SEC-003 gains the second narrow exception (custom-layout texts only). Updated:
+  `PRIVACY_REVIEW.md`, Android.md, Database.md, ExportFormat.md, and RulesJSON.md (a new
+  "Rule fields" section).
+- Transit rules, `minimumAppVersionCode` 89:
+  - `any.json` `transit-go-step`: any step, the instruction on the road line and the line below,
+    no arrow.
+  - `en.json` `transit-go-departure-en`: "in N minutes" / "now", TRANSIT, the line on the road line
+    and the wait below.
+- Six fixtures, `TransitRulesRegressionTest`, the workbench (custom-view fields and the
+  regression) and `FixtureTextFitTest`. The catalog marks Transit as supported. README updated.
+
+**Library versions.** No new library.
+
+**Commands executed.** Targeted unit tests (`CustomViewTextsTest` including a real RemoteViews
+apply under Robolectric, `TransitRulesRegressionTest`, `RuleValidatorTest`,
+`DebugEventGroupingTest`, `RedactorTest`); `workbench.py regression`; `scripts/validate-rules.sh`;
+`scripts/test-all.sh`.
+
+**Known blockers.** Only the waiting step has been seen. Walking legs, riding, transfers and arrival
+need a real GO trip's debug capture (the debug detail now shows the layout's texts by name).
+
+**Next atomic task.** Merge #152 and the two stacked branches together; then capture a real trip with
+each app.
+
+## Citymapper GO arrival time (2026-11-29, #129)
+
+**Milestone:** post-M12 rules addition (app only). Branch `feat/citymapper-rules-129`, stacked on
+`feat/transit-citymapper-128-129` (#152).
+
+**Requirements being implemented.** #129, the first rules, from the route-capture emulator run:
+- In walking and cycling GO, Citymapper's `trip-progress` notification has only `Arrive <time>` in
+  its title (empty text, an "End Trip" action).
+- `rules/bundled/citymapper/en.json`, rule `citymapper-go-arrival-en`: channel `trip-progress` and
+  a bare arrival clock in the title. Output: no arrow (UNKNOWN), "Citymapper GO" on the road line,
+  the title on the second line, and the ETA from `arrivalClock`. `minimumAppVersionCode` 89.
+- The catalog marks Citymapper as having official rules. README line added.
+- Fixtures (`rules/fixtures/citymapper.json`): the captured 12-hour card, a 24-hour one, another
+  channel and a non-clock title (neither matches). `CitymapperRulesRegressionTest`, the workbench
+  regression and `FixtureTextFitTest` cover them; the text-fit test now passes `channelId`.
+
+**Library versions.** No new library.
+
+**Commands executed.** `workbench.py test` on the Citymapper fixtures; `scripts/test-all.sh`.
+
+**Known blockers.** Ride steps (boarding, stops left, the get-off alert on its own channel) need a
+real trip's debug capture.
+
+**Next atomic task.** Transit's custom-view text (#128), stacked on this branch.
+
+## Transit and Citymapper recognised, ready for captures (2026-11-29, #128, #129)
+
+**Milestone:** post-M12 catalog addition (app only; no rules, protocol or watchapp change).
+Branch `feat/transit-citymapper-128-129`.
+
+**Requirements being implemented.** Phase 1 of #128 and #129, as both issues ask: start as
+recognised (`hasOfficialRules: false`, `captureAvailable: true`) and switch to official rules once
+real captures validate them.
+- Catalog entries `transit` (`com.thetransitapp.droid`) and `citymapper`
+  (`com.citymapper.app.release`).
+- Both packages added to the manifest `<queries>`, and locked in `NavigationAppCatalogTest`. The
+  Play catalog keeps 30 packages, not counting the fixture publisher.
+- Users can enable either app, and record a debug capture during a GO trip for the rules.
+
+**Why no rules yet.** Public APKs read with `aapt2` (Transit 6.3.7, signed by The Transit App and
+Google Play; Citymapper 11.57.2, signed by Citymapper Ltd.) don't show how the ongoing notification
+is laid out. Its text is built in code, much of it from trip data. Clues for later:
+- Transit ships turn drawables `arrow_turn_{left,right,slight_*,sharp_*,u_turn_*}`, which a
+  `maneuverMap` could use if they turn out to be the notification's small icon.
+- Citymapper has the channels `channel_name_go_trip_progress` and `channel_name_go_get_off_alerts`,
+  so GO progress and the get-off alert are probably separate notifications.
+
+**Route capture (emulator, London, 2026-11-29).** The harness now installs Play-only apps from a
+local x86_64 `.xapk` (`install <app> --bundle`), and opens each app's trip list by deep link.
+Picking a trip and GO is still manual. A manual GO run showed:
+- Transit's notification is a custom view. Its text extras say only "Transit GO", and the step
+  ("NOR", "in 3 minutes") is in the RemoteViews.
+- Citymapper's walking and cycling GO notification carries only "Arrive <time>".
+
+Neither has text the current rule engine can turn into turns. The details are in
+`tools/route-capture/README.md`.
+
+**Library versions.** No new library.
+
+**Commands executed.** `./gradlew :app:testDebugUnitTest`; `scripts/test-all.sh`; the route-capture
+unit tests; manual GO runs on `PebbleNTN_Capture_API_37` (Windows emulator).
+
+**Known blockers.** Transit needs custom-view text reading, which is a new app capability.
+Citymapper's ride steps (boarding, get-off alert) need a real trip.
+
+**Next atomic task.** Get a debug capture of a guided trip (walking leg, boarding, riding with
+stops left, transfer, arrival) for each app, then write `rules/bundled/{transit,citymapper}/`.
+
 ## Google Maps going silent mid-drive: listener recovery and connection log (2026-11-29, #149)
 
 **Milestone:** post-M12 Android reliability fix (app only; no rules, protocol or watchapp change).

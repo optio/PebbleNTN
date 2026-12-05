@@ -215,6 +215,26 @@
       "defaultEnabled": true
     },
     {
+      "appId": "transit",
+      "displayName": "Transit",
+      "packageNames": [
+        "com.thetransitapp.droid"
+      ],
+      "hasOfficialRules": true,
+      "captureAvailable": true,
+      "defaultEnabled": true
+    },
+    {
+      "appId": "citymapper",
+      "displayName": "Citymapper",
+      "packageNames": [
+        "com.citymapper.app.release"
+      ],
+      "hasOfficialRules": true,
+      "captureAvailable": true,
+      "defaultEnabled": true
+    },
+    {
       "appId": "pebblentn-fixtures",
       "displayName": "PebbleNTN Fixtures (debug)",
       "packageNames": [

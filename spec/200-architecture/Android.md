@@ -14,7 +14,7 @@ override fun onNotificationPosted(sbn: StatusBarNotification) {
 }
 ```
 
-No notification title, text, extras, RemoteViews, actions, or content intents may be read before the allowlist decision.
+No notification title, text, extras, RemoteViews, actions, or content intents may be read before the allowlist decision. After it, a custom layout's RemoteViews may be applied off-screen only to read its text views' texts (#128, REQ-SEC-003).
 
 ## Supported-app catalog
 

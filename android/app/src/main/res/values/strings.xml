@@ -172,6 +172,7 @@
     <string name="debug_field_latest_bigtext">Latest big text</string>
     <string name="debug_field_icon_drawable">Icon</string>
     <string name="debug_field_icon_match">Icon match</string>
+    <string name="debug_field_custom_view">Custom layout texts</string>
     <string name="debug_field_pebblentn_version">PebbleNTN version</string>
     <string name="debug_field_source_app_version">Navigation app version</string>
     <string name="debug_field_rulesets">Rulesets</string>
