@@ -121,8 +121,8 @@ scenario plan exists yet. The reason is what a first manual run in London (2026-
 
 | App | GO notification | What PebbleNTN can read today |
 |---|---|---|
-| Transit | Channel `default`, `DecoratedCustomViewStyle`. The text extras say only `Transit GO`. The step is in the custom RemoteViews: "NOR" (the line) and "in 3 minutes" (view id `main_instruction`). GO exists only for trips with a transit leg. | Nothing useful: the title is constant. Reading it needs the custom view's text, a new capability. |
-| Citymapper | Channel `trip-progress`, title `Arrive 6:21 PM`, empty text, an "End Trip" action. Walking and cycling GO, over 5 and 4 minutes of simulated movement, never put a step in it. A separate get-off-alert channel exists but wasn't triggered: it needs a real ride. | The arrival time only. |
+| Transit | Channel `default`, `DecoratedCustomViewStyle`. The text extras say only `Transit GO`. The step is in the custom RemoteViews: "NOR" (the line) and "in 3 minutes" (view id `main_instruction`). GO exists only for trips with a transit leg. | Since #128, the custom layout's texts by view name (`customView.main_instruction`, `customView.text`). The harness's dumpsys reader still sees only the title. |
+| Citymapper | Channel `trip-progress`, title `Arrive 6:21 PM`, empty text, an "End Trip" action. Walking and cycling GO, over 5 and 4 minutes of simulated movement, never put a step in it. A separate get-off-alert channel exists but wasn't triggered: it needs a real ride. | The arrival time (`citymapper-go-arrival-en`, #129). |
 
 ## Known limits
 

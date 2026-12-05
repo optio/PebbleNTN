@@ -21,6 +21,8 @@ PebbleNTN reads your navigation app's notifications and shows the next turn, dis
 - MicroG Maps ([Google Maps patched for microG](https://github.com/fangkampanat/gmaps-patches)), with the Google Maps rules
 - [Vela Maps](https://github.com/PimpinPumpkin/Vela) in English: turn arrow, distance, instruction and ETA (rules proposed by the #120 reporter)
 - HERE WeGo: turn arrow, distance and road
+- Citymapper GO in English: arrival time (step-by-step to come, #129)
+- Transit GO: the line and the wait from its custom notification (more steps to come, #128)
 - Walking and public-transit directions (Google Maps, English)
 - Automatic watchapp launch when navigation starts (configurable in companion app settings)
 - Accent colours, light/dark, and three arrow styles
@@ -65,7 +67,7 @@ The watch renders maneuvers from **built-in glyph packs** (Classic, Bold, Outlin
 previewable on the watch), recoloured to the watch theme. It deliberately does **not** extract the
 navigation app's own arrow icon from the notification and forward it. That choice is intentional:
 - **Privacy / minimal snapshot** The app reads only the documented text fields of a
-  notification and never its icons, PendingIntents, actions or RemoteViews. Keeping icons out of the   pipeline preserves the "no data collected" posture and the audited minimal-snapshot guarantee.
+  notification and never its PendingIntents or actions. Icons and custom layouts are read only on the phone, to find a turn drawable's name (#74) or a custom layout's texts (#128); no image is kept. Keeping icons out of the pipeline preserves the "no data collected" posture and the audited minimal-snapshot guarantee.
 - **Store safety.** Notification-access apps are held to a high bar; not reaching into notification imagery keeps the data-handling story simple and defensible.
 - **Cross-app compatibility.** Built-in glyphs render identically for every navigation app (Google
   Maps, Waze, OsmAnd, …) and every language, instead of depending on each app's private icon format. An unclassified maneuver falls back to a clear "?" glyph rather than guessing.

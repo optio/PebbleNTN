@@ -105,7 +105,7 @@ class AppPackagesUiTest {
     @Test
     fun everyAlsoSupportedAppWithRulesHasTheLinkButNotACaptureOnlyOne() {
         showApps(bundled, listOf(googleMaps))
-        for (app in listOf("MicroG Maps", "OsmAnd", "Organic Maps", "CoMaps", "HERE WeGo")) {
+        for (app in listOf("MicroG Maps", "OsmAnd", "Organic Maps", "CoMaps", "HERE WeGo", "Citymapper", "Transit")) {
             scrollTo(link(app))
             compose.onNodeWithContentDescription(link(app)).assertExists()
         }

@@ -220,7 +220,7 @@
       "packageNames": [
         "com.thetransitapp.droid"
       ],
-      "hasOfficialRules": false,
+      "hasOfficialRules": true,
       "captureAvailable": true,
       "defaultEnabled": true
     },
@@ -230,7 +230,7 @@
       "packageNames": [
         "com.citymapper.app.release"
       ],
-      "hasOfficialRules": false,
+      "hasOfficialRules": true,
       "captureAvailable": true,
       "defaultEnabled": true
     },
