@@ -46,14 +46,22 @@ class AlphaImage(val width: Int, val height: Int, val alpha: IntArray) {
 /** A navigation app's own turn drawable, rendered and scaled to [IconMatcher.SIZE]. */
 class IconReference(val drawable: String, val maneuver: String, val image: AlphaImage)
 
-/** What [IconMatcher.match] found for a notification's large icon. */
+/** What was found in a notification's icons: by [IconMatcher.match], or by name ([SmallIconNames]). */
 sealed interface IconMatch {
     /** A short, non-personal description for debug history (drawable names and distances only). */
     val diagnostic: String
 
-    data class Matched(val drawable: String, val maneuver: String, val distance: Double, val runnerUp: Double?) : IconMatch {
+    /** @param source which icon matched and how, when it was not the large icon by pixels (#156). */
+    data class Matched(
+        val drawable: String,
+        val maneuver: String,
+        val distance: Double,
+        val runnerUp: Double?,
+        val source: String? = null,
+    ) : IconMatch {
         override val diagnostic: String
-            get() = "$drawable ${fmt(distance)}" + (runnerUp?.let { " (next maneuver ${fmt(it)})" } ?: "")
+            get() = "$drawable ${fmt(distance)}" + (runnerUp?.let { " (next maneuver ${fmt(it)})" } ?: "") +
+                (source?.let { " ($it)" } ?: "")
     }
 
     data class NoMatch(val reason: String) : IconMatch {
