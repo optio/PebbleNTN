@@ -5,14 +5,16 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
@@ -96,8 +98,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // No enableEdgeToEdge(): Android 15+ is edge-to-edge anyway, Android 12-14 keep opaque bars (#153).
         setContent {
+            val view = LocalView.current
+            val darkTheme = isSystemInDarkTheme()
+            SideEffect { SystemBars.applyAppearance(window, view, darkTheme) }
             val monochrome by container.appearance.monochrome.collectAsState()
             PebbleNtnTheme(monochrome = monochrome) {
                 val uiState by onboardingViewModel.uiState.collectAsState()

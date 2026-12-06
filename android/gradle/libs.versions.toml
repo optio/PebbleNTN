@@ -11,8 +11,8 @@ kotlin = "2.3.10"                   # bundles the Compose compiler plugin; must 
 ksp = "2.3.10"                      # KSP's unified scheme (matches Kotlin 2.3.10); used by Room
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
-activityCompose = "1.9.3"
-composeBom = "2024.12.01"
+activityCompose = "1.13.0"              # newest stable; needs compileSdk 36, AGP 8.9.1 (#153)
+composeBom = "2026.06.01"              # newest BOM for compileSdk 36 / AGP 8.13 (ui 1.11.4, material3 1.4.0); 2026.08+ need compileSdk 37 + AGP 9.1 (#153)
 navigationCompose = "2.8.5"
 room = "2.7.2"                      # KSP2-compatible Room; 2.6.1's processor hit the KSP2
                                     # "unexpected jvm signature V" bug on suspend-Unit DAO methods

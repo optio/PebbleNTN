@@ -1,6 +1,64 @@
 # Implementation Status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
+
+## Edge-to-edge insets and the Play listing text (2026-12-06, #153, #124)
+
+**Milestone:** post-M12 Play readiness (app UI and store metadata; no protocol, rule or watchapp
+change). Branch `fix/edge-to-edge-153`.
+
+**Requirements being implemented.**
+- #153, Play Console warnings for 0.0.88: "edge-to-edge may not display for all users" and "uses
+  deprecated APIs or parameters for edge-to-edge".
+  - `MainActivity` already called `enableEdgeToEdge()`. All 13 Scaffolds applied their padding,
+    but nothing handled the keyboard or a landscape display cutout. With edge-to-edge, Android
+    doesn't resize the window for the keyboard. Every Scaffold now sets
+    `contentWindowInsets = WindowInsets.safeDrawing` (system bars, cutout, keyboard).
+    `EdgeToEdgeInsetsTest` fails for any Scaffold without it.
+  - Deprecated APIs: in the R8 release dex, every reference to `Window.setStatusBarColor`,
+    `setNavigationBarColor`, `set*ContrastEnforced` and the deprecated cutout modes was inside
+    `androidx.activity`'s own `EdgeToEdgeApi26/28/29/30` classes (via `enableEdgeToEdge()`).
+    `activity` 1.13.0 still has them. Maintainer's decision: **no edge-to-edge on Android 12 to
+    14.**
+    - `MainActivity` no longer calls `enableEdgeToEdge()`. Android 15+ is edge-to-edge anyway
+      (enforced at targetSdk 35+). `ui/SystemBars` only sets the bar icons' light or dark
+      appearance through `WindowInsetsControllerCompat`; on 12 to 14 it sets the status bar icons
+      only.
+    - On Android 12 to 14 the system draws opaque bars. The theme is now day/night
+      (`values`, `values-night`): `colorPrimaryDark` and `windowBackground` take the system's
+      dynamic neutral background (`system_neutral1_10` / `_900`), so the status bar matches the
+      screens. The navigation bar stays the theme's black. No deprecated bar attribute is used.
+    - R8 now drops `EdgeToEdge*`. The release dex has no `setStatusBarColor`,
+      `setNavigationBarColor` or `set*ContrastEnforced` left. Remaining: Compose UI's own dialog
+      window (`DialogWrapper`) calls `setDecorFitsSystemWindows`, and `Api28Impl` sets cutout mode
+      `ALWAYS` (3, not deprecated). Every `AlertDialog` uses these.
+    - `EdgeToEdgeInsetsTest` also checks that the activity never calls `enableEdgeToEdge()`, that
+      only API 35+ draws edge-to-edge, and that no theme sets a deprecated bar attribute.
+  - The newer Compose lint (`NonObservableLocale`) found `languageLabel` reading
+    `Locale.getDefault()` in a composable. It now uses the configuration's locale, so language
+    names follow a language change.
+- #124: `full_description.txt` now matches the Play Console text (plain hyphens, no per-app notes,
+  a recognised-apps list). HERE WeGo moves to the supported list (arrows since #156). Transit and
+  Citymapper are listed as recognised until their ride steps work (#128, #129). 2,246 characters.
+
+**Library versions.**
+- `androidx.activity:activity-compose` 1.9.3 → **1.13.0**: the newest stable. Its AAR metadata
+  needs compileSdk 36 and AGP 8.9.1, both met.
+- Compose BOM 2024.12.01 → **2026.06.01** (ui 1.11.4, material3 1.4.0): the newest BOM within the
+  baseline. Every BOM from 2026.08.00 ships ui 1.12+ / material3 1.5, whose AAR metadata needs
+  compileSdk 37 and AGP 9.1. That would be a baseline change (compileSdk, AGP 9, Gradle), not
+  part of this issue.
+
+**Commands executed.** Google Maven metadata and AAR metadata for both libraries; `javap` on
+`activity` 1.9.3 / 1.13.0 `EdgeToEdge*`; `:app:assembleRelease` + `dexdump` + the R8 mapping;
+`scripts/test-all.sh`.
+
+**Known blockers.** Only Play Console can confirm the warnings are gone, after the next upload. If it
+still names `setDecorFitsSystemWindows` from `androidx.compose.ui.window.DialogWrapper`, that is
+Compose's dialog code, used by every `AlertDialog`, and can't be removed from the app.
+
+**Next atomic task.** Upload the next release to Play and read the pre-launch report and the
+edge-to-edge warnings.
 
 ## HERE WeGo arrows from the small icon (2026-12-05, #156)
 

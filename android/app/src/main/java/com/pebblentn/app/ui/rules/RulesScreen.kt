@@ -2,6 +2,8 @@ package com.pebblentn.app.ui.rules
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -101,6 +104,7 @@ fun RulesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -340,7 +344,8 @@ private fun OfficialRuleRow(rule: Rule, onClick: () -> Unit) {
 @Composable
 fun languageLabel(localeKey: String): String {
     if (localeKey == LOCALE_ALL) return stringResource(R.string.rules_all_languages)
-    val display = Locale.getDefault()
+    // The configuration's locale, so the names follow a language change (Locale.getDefault() would not).
+    val display = LocalConfiguration.current.locales[0]
     return localeKey.split(",").joinToString(", ") { code ->
         Locale.forLanguageTag(code).getDisplayLanguage(display).replaceFirstChar { it.titlecase(display) }
             .ifEmpty { code.uppercase() }
