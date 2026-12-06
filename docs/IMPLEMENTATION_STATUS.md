@@ -16,10 +16,24 @@ change). Branch `fix/edge-to-edge-153`.
     `contentWindowInsets = WindowInsets.safeDrawing` (system bars, cutout, keyboard).
     `EdgeToEdgeInsetsTest` fails for any Scaffold without it.
   - Deprecated APIs: in the R8 release dex, every reference to `Window.setStatusBarColor`,
-    `setNavigationBarColor`, `set*ContrastEnforced` and `layoutInDisplayCutoutMode` is inside
-    `androidx.activity`'s own `EdgeToEdgeApi26/28/29/30` classes (via `enableEdgeToEdge()`). None
-    comes from app code or themes. `activity` 1.13.0 still has them (`EdgeToEdgeApi35` too), so the
-    update alone may not clear Play's second warning.
+    `setNavigationBarColor`, `set*ContrastEnforced` and the deprecated cutout modes was inside
+    `androidx.activity`'s own `EdgeToEdgeApi26/28/29/30` classes (via `enableEdgeToEdge()`).
+    `activity` 1.13.0 still has them. Maintainer's decision: **no edge-to-edge on Android 12 to
+    14.**
+    - `MainActivity` no longer calls `enableEdgeToEdge()`. Android 15+ is edge-to-edge anyway
+      (enforced at targetSdk 35+). `ui/SystemBars` only sets the bar icons' light or dark
+      appearance through `WindowInsetsControllerCompat`; on 12 to 14 it sets the status bar icons
+      only.
+    - On Android 12 to 14 the system draws opaque bars. The theme is now day/night
+      (`values`, `values-night`): `colorPrimaryDark` and `windowBackground` take the system's
+      dynamic neutral background (`system_neutral1_10` / `_900`), so the status bar matches the
+      screens. The navigation bar stays the theme's black. No deprecated bar attribute is used.
+    - R8 now drops `EdgeToEdge*`. The release dex has no `setStatusBarColor`,
+      `setNavigationBarColor` or `set*ContrastEnforced` left. Remaining: Compose UI's own dialog
+      window (`DialogWrapper`) calls `setDecorFitsSystemWindows`, and `Api28Impl` sets cutout mode
+      `ALWAYS` (3, not deprecated). Every `AlertDialog` uses these.
+    - `EdgeToEdgeInsetsTest` also checks that the activity never calls `enableEdgeToEdge()`, that
+      only API 35+ draws edge-to-edge, and that no theme sets a deprecated bar attribute.
   - The newer Compose lint (`NonObservableLocale`) found `languageLabel` reading
     `Locale.getDefault()` in a composable. It now uses the configuration's locale, so language
     names follow a language change.
@@ -39,10 +53,9 @@ change). Branch `fix/edge-to-edge-153`.
 `activity` 1.9.3 / 1.13.0 `EdgeToEdge*`; `:app:assembleRelease` + `dexdump` + the R8 mapping;
 `scripts/test-all.sh`.
 
-**Known blockers.** Only Play Console can confirm the warnings are gone, after the next upload. If
-the deprecated-API warning names only `androidx.activity` classes, the choice is to accept it
-(library code, a no-op on Android 15+), or to stop drawing edge-to-edge on Android 12 to 14 so R8
-drops those classes.
+**Known blockers.** Only Play Console can confirm the warnings are gone, after the next upload. If it
+still names `setDecorFitsSystemWindows` from `androidx.compose.ui.window.DialogWrapper`, that is
+Compose's dialog code, used by every `AlertDialog`, and can't be removed from the app.
 
 **Next atomic task.** Upload the next release to Play and read the pre-launch report and the
 edge-to-edge warnings.

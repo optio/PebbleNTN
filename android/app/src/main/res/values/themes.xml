@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base theme used before Compose takes over. Compose supplies the Material 3 color scheme. -->
-    <style name="Theme.PebbleNTN" parent="android:Theme.Material.NoActionBar" />
+    <!--
+        Base theme used before Compose takes over. Compose supplies the Material 3 color scheme.
+        On Android 12 to 14 the app doesn't draw behind the system bars (#153, ui/SystemBars.kt):
+        the status bar takes colorPrimaryDark, the system's dynamic neutral background, so it
+        matches the screens. The bar colour attributes deprecated in Android 15 are not used.
+    -->
+    <style name="Theme.PebbleNTN" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimaryDark">@android:color/system_neutral1_10</item>
+        <item name="android:windowBackground">@android:color/system_neutral1_10</item>
+    </style>
 </resources>
