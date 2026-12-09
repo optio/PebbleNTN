@@ -180,7 +180,7 @@
       "packageNames": [
         "com.tomtom.gplay.navapp"
       ],
-      "hasOfficialRules": false,
+      "hasOfficialRules": true,
       "captureAvailable": true,
       "defaultEnabled": true
     },

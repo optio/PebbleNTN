@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "tomtom-go-any-2026.12.09",
+  "minimumAppVersionCode": 83,
+  "createdAt": "2026-12-09T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "tomtom-go-road-step",
+      "comment": "TomTom GO (#160): title = only the distance to the next maneuver ('90 yd', '0.7 mi'), text = its road or place (exports, TomTom GO 3.6.326). Arrows are drawn in code (no drawables), so UNKNOWN. Any language. The idle 'TomTom GO Navigation' card stays unmatched.",
+      "enabled": true,
+      "priority": 100,
+      "packageNames": [
+        "com.tomtom.gplay.navapp"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        },
+        {
+          "field": "text",
+          "operator": "exists"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "UNKNOWN"
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "title"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "text"
+        }
+      }
+    }
+  ]
+}
