@@ -22,6 +22,9 @@ echo "==> Rule schema validation"
 echo "==> Catalog validator unit tests"
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p 'test_validate_catalog.py'
 
+echo "==> R8 bundle check unit tests"
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p 'test_check_r8_stats.py'
+
 echo "==> Rule regression (rule-workbench)"
 python3 "$REPO_ROOT/tools/rule-workbench/workbench.py" regression
 
