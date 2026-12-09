@@ -82,6 +82,10 @@ jobs:
         run: ./gradlew bundleRelease
         working-directory: android
 
+      # Play reads the bundle's r8.json for its DEX code optimization metrics (#162).
+      - name: Check the bundle is fully optimized by R8
+        run: python3 scripts/check_r8_stats.py android/app/build/outputs/bundle/release/*.aab
+
       - name: Compute checksums
         run: |
           shopt -s nullglob

@@ -2,6 +2,35 @@
 
 _Last updated: 2026-12-06_
 
+## R8 optimization: Play recommendation (2026-12-10, #162)
+
+**Milestone:** post-M12 build hardening (no app behaviour change). Branch `build/r8-optimization`.
+
+**Requirements being implemented.** #162, Play's "Improve your app's memory and performance with
+R8 optimization":
+- R8 was already on (minify, resource shrinking, `proguard-android-optimize.txt`, full mode, no
+  broad keep rules). The bundle's `r8.json`, which Play reads for its DEX code optimization
+  metrics: 4.18% not optimized, 3.41% not shrunk, 3.33% not obfuscated (Play's minimum: 25%;
+  it alerts only above 10 MB of DEX, ours is 3.2 MB).
+- The one gap: optimized resource shrinking was off. `android.r8.optimizedResourceShrinking=true`
+  in `gradle.properties` (opt-in on AGP 8.12/8.13, default from AGP 9). Release APK 3,962,469 →
+  3,937,369 bytes, bundle resources 303,523 → 260,360 bytes; stats unchanged or slightly better.
+- `scripts/check_r8_stats.py` reads `r8.json` from a release bundle and fails when optimization,
+  shrinking, obfuscation or optimized resource shrinking is off, in ProGuard compatibility mode,
+  or above 10% not optimized / shrunk / obfuscated (stricter than Play, to catch a broad library
+  keep rule early). Run by `android.yml` (release bundle per PR) and before every Play upload
+  (`play-release.yml`); unit tests in `scripts/test_check_r8_stats.py`, run by `test-all.sh`.
+
+**Commands executed.** `:app:bundleRelease` / `:app:assembleRelease` before and after; `unzip -p`
+on `r8.json`; merged R8 configuration (`mapping/release/configuration.txt`) checked for broad keep
+rules; the release APK (debug-signed) launched on `pebblentn-api34`: onboarding and dashboard
+render, no crash or missing resource; `scripts/test-all.sh`.
+
+**Known blockers.** Play's recommendation may be generic: if it stays after the next upload, read
+its details in Play Console (Android vitals → DEX code optimization).
+
+**Next atomic task.** Upload the next release to Play and check the recommendation. Separately, a
+baseline/startup profile (needs a macrobenchmark module and a device).
 ## TomTom GO Navigation: distance and road (2026-12-09, #160)
 
 **Milestone:** post-M12 rules addition (app only; no engine, protocol or watchapp change). Branch

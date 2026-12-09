@@ -6,10 +6,12 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
+      - "scripts/check_r8_stats.py"
   pull_request:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
+      - "scripts/check_r8_stats.py"
 
 jobs:
   build:
@@ -50,6 +52,12 @@ jobs:
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
+
+      # Play reads the bundle's r8.json for its DEX code optimization metrics (#162).
+      - name: Release bundle is fully optimized by R8
+        run: |
+          ./gradlew :app:bundleRelease
+          python3 ../scripts/check_r8_stats.py app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
