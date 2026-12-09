@@ -31,6 +31,7 @@ class FixtureTextFitTest {
         "here-wego" to listOf("any", "en"),
         "citymapper" to listOf("en"),
         "transit" to listOf("any", "en"),
+        "tomtom-go" to listOf("any"),
     )
 
     private val families =
