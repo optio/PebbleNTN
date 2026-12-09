@@ -2,6 +2,35 @@
 
 _Last updated: 2026-12-06_
 
+## TomTom GO Navigation: distance and road (2026-12-09, #160)
+
+**Milestone:** post-M12 rules addition (app only; no engine, protocol or watchapp change). Branch
+`feat/tomtom-go-160`.
+
+**Requirements being implemented.** #160, from two diagnostics exports (TomTom GO 3.6.326, en-GB):
+- TomTom posts one ongoing notification (category `navigation`). Title = only the distance to the
+  next maneuver, text = its road or place. Between steps it posts an idle `TomTom GO Navigation`
+  card with no text. No ETA, progress or custom layout.
+- `rules/bundled/tomtom-go/any.json`, rule `tomtom-go-road-step`, any language: title is a bare
+  distance (Latin unit symbols) and text exists. Output: UNKNOWN arrow, distance from the title,
+  road from the text. The idle card stays unmatched, so the watch keeps the last step.
+- No arrow: the APK has no turn-arrow drawables (`aapt2 dump resources`); TomTom draws its arrows
+  in code, so drawable-reference matching (#74, #156) cannot apply.
+- The catalog marks TomTom GO as having official rules. README line added.
+- Fixtures (`rules/fixtures/tomtom-go.json`, placeholder names): yards, miles, zero, a town, metric
+  German, a decimal comma, and guards (idle card, distance without road, a title with more than a
+  distance). New `TomTomGoRulesRegressionTest`; text-fit, setup-progress, app-packages and
+  workbench lists updated.
+
+**Commands executed.** apkeep 1.1.0 (APKPure, sha256 checked against the GitHub release digest) +
+`aapt2 dump resources` on TomTom GO 3.6.326; `scripts/test-all.sh`.
+
+**Known blockers.** None. TomTom's notification icon is still unknown (large icon? small bitmap?):
+the icon is only read for apps whose rules map icons.
+
+**Next atomic task.** A drive with TomTom GO on the next release, to confirm the steps on the
+watch, and an icon diagnostic for apps without icon references (#160 follow-up).
+
 ## Edge-to-edge insets and the Play listing text (2026-12-06, #153, #124)
 
 **Milestone:** post-M12 Play readiness (app UI and store metadata; no protocol, rule or watchapp
