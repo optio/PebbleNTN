@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
         val unmatchedCount by container.debugHistoryRepository.observeUnmatchedCount()
             .collectAsState(initial = 0)
         val updateState by container.updateCheckRepository.state.collectAsState()
+        val playOfferDeclined by container.playOfferRepository.declined.collectAsState()
         val autoCheckUpdates by container.updateCheckRepository.autoCheckEnabled.collectAsState()
         // REQ-ANDROID-018 (#94): reading lastCheckMillis recomposes when a check records its time,
         // which is what moves the stale item off the top.
@@ -179,6 +180,9 @@ class MainActivity : ComponentActivity() {
                     // The "Phone app version" row: what installed or last updated this version (#119).
                     installRecord = container.installRecord,
                     onOpenUpdateSource = ::openUpdateSource,
+                    playStoreAvailable = container.playStoreAvailable,
+                    playOfferDeclined = playOfferDeclined,
+                    onDeclinePlayOffer = container.playOfferRepository::declineForGood,
                     onCheckForUpdate = ::checkForUpdate,
                     autoCheckUpdates = autoCheckUpdates,
                     onAutoCheckUpdatesChange = ::setAutoCheckUpdates,

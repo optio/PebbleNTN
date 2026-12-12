@@ -51,6 +51,8 @@
              (REQ-ANDROID-020). Keep in sync with InstallSources.OBTAINIUM_PACKAGES. -->
         <package android:name="dev.imranr.obtainium" />
         <package android:name="dev.imranr.obtainium.fdroid" />
+        <!-- The update card offers Google Play only where the Play Store works (REQ-ANDROID-026). -->
+        <package android:name="com.android.vending" />
     </queries>
 
     <application

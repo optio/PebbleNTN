@@ -1,6 +1,31 @@
 # Implementation Status
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
+
+## Offer Google Play when an update is available (2026-12-13, #165)
+
+**Milestone:** post-M12 feature (phone app only; no protocol or watchapp change). Branch
+`feat/offer-google-play-165`.
+
+**Requirements being implemented.** REQ-ANDROID-026 (new), amending REQ-ANDROID-020 and -022:
+- "Update from GitHub / F-Droid / Obtainium" first asks "Update from Google Play instead?": settings,
+  own rules and history are kept, it is optional, and Play can be a day or two behind.
+- Open Google Play / Continue with {source} / Don't ask about Google Play again (kept for good).
+- Only where Google's own Play Store handles `market://` links, so not on phones without it, with it
+  disabled, or with microG's stand-in (same package name). Needs `com.android.vending` in `<queries>`.
+- Google Play is listed last under Other sources on those phones, also after declining.
+
+**Commands executed.** New unit and Compose tests; `scripts/test-all.sh`; a debug build on a temporary
+Android 17 Google Play emulator: each button opened the right app, the question survived a theme
+change, "Don't ask again" survived a restart, and with the Play Store disabled Google Play was not
+mentioned.
+
+**Known blockers.** "Settings are kept" relies on Google Play signing with the release key
+(docs/PLAY_CONSOLE.md, section 1). Confirm in Play Console that the app signing certificate's SHA-256
+is the release key's, 75:EF:A3:EA:…:41:A7:B4:6B, or update a GitHub install from Play once, before
+merging.
+
+**Next atomic task.** Merge after that check.
 
 ## MapQuest: turn arrow, distance and road (2026-12-12, #159)
 
