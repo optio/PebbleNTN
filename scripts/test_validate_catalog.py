@@ -67,10 +67,10 @@ class ManifestQueriesTest(unittest.TestCase):
         self.apps = json.loads(validate_catalog.CATALOG_PATH.read_text(encoding="utf-8"))["apps"]
         self.manifest = validate_catalog.MANIFEST_PATH.read_text(encoding="utf-8")
 
-    def test_bundled_manifest_covers_all_30_navigation_packages(self):
-        # 30 since Transit (#128) and Citymapper (#129) joined; 28 since app.vela (Vela Maps, #120) joined; 27 since org.ungoogled.android.apps.maps.microg
+    def test_bundled_manifest_covers_all_31_navigation_packages(self):
+        # 31 since MapQuest (#159) joined; 30 since Transit (#128) and Citymapper (#129) joined; 28 since app.vela (Vela Maps, #120) joined; 27 since org.ungoogled.android.apps.maps.microg
         # joined MicroG Maps (#113).
-        self.assertEqual(30, len(validate_catalog.queried_catalog_packages(self.apps)))
+        self.assertEqual(31, len(validate_catalog.queried_catalog_packages(self.apps)))
         self.assertEqual([], validate_catalog.missing_manifest_packages(self.apps, self.manifest))
 
     def test_missing_microg_package_is_reported(self):

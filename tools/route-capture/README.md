@@ -81,11 +81,12 @@ for l in en-GB fr-FR nl-NL de-DE it-IT es-ES; do ./routecap.py run scenarios/org
 | `scenarios/osmand-m3.json` | OsmAnd × car / bike / foot × the same six languages and cities (milestone 3); about 1.4 GB of region maps on the first run |
 | `scenarios/google-maps-m2.json` | Google Maps × car / bike / foot × en-GB (London), fr-FR (Paris), nl-NL (Amsterdam), de-DE (Berlin), it-IT (Milan), es-ES (Madrid); 18 scenarios. Each has a `maxSeconds` cap (car and bike 7 min, foot 5 min), and the whole plan takes about 2 h, so run it in parts with `--only` |
 | `scenarios/vela-maps-m1.json` | Vela Maps, car, English only (#120): the seven European routes in en-GB (metric), then Austin in en-US (imperial); 8 scenarios of up to 7 min. Start with `--only 'london\|austin'` |
+| `scenarios/mapquest-first.json` | MapQuest, en-US, car, Austin (#159); needs the Android 14 image, see below |
 
 **Routes:** London, Brussels, Paris, Amsterdam, Berlin, Milan and Madrid, plus **Austin**
 (`austin-downtown`, Texas State Capitol to South Congress), the first US route, for en-US scenarios
-with feet and miles. Every route has car, bike and foot tracks, so any app's plan can use it; so far
-only the Vela Maps plan does.
+with feet and miles. Every route has car, bike and foot tracks, so any app's plan can use it; the
+Vela Maps and MapQuest plans do.
 
 ## Apps
 
@@ -123,6 +124,31 @@ scenario plan exists yet. The reason is what a first manual run in London (2026-
 |---|---|---|
 | Transit | Channel `default`, `DecoratedCustomViewStyle`. The text extras say only `Transit GO`. The step is in the custom RemoteViews: "NOR" (the line) and "in 3 minutes" (view id `main_instruction`). GO exists only for trips with a transit leg. | Since #128, the custom layout's texts by view name (`customView.main_instruction`, `customView.text`). The harness's dumpsys reader still sees only the title. |
 | Citymapper | Channel `trip-progress`, title `Arrive 6:21 PM`, empty text, an "End Trip" action. Walking and cycling GO, over 5 and 4 minutes of simulated movement, never put a step in it. A separate get-off-alert channel exists but wasn't triggered: it needs a real ride. | The arrival time (`citymapper-go-arrival-en`, #129). |
+
+### MapQuest from a local bundle, on a rootable image (#159)
+
+```sh
+./routecap.py setup --avd PebbleNTN_Capture_API_34 --image "system-images;android-34;google_apis;x86_64"
+emulator -avd PebbleNTN_Capture_API_34     # `install` needs a running emulator
+./routecap.py install mapquest --bundle path/to/com.mapquest.android.ace.xapk
+./routecap.py run scenarios/mapquest-first.json --avd PebbleNTN_Capture_API_34
+```
+
+- **Bundle:** APKPure has 32-bit code only for most versions. 10.34.0 with `arch=arm64-v8a` has a
+  64-bit split; no x86_64 one was found.
+- **Why not the Android 17 Play image:** MapQuest is a React Native app, and its loader only looks for
+  libraries of the device's first ABI (x86_64). With the arm64 bundle it crashes at every start
+  (`SoLoaderDSONotFoundError: libreactnative.so`). `install` therefore copies the bundle's own arm64
+  libraries into the app's library folder, which needs root, and Play images can't be rooted.
+- **Driver:** `geo:<lat>,<lon>?q=<lat>,<lon>` opens a result list; the driver taps the first result,
+  then the place card's **Start**. A restarted app resumes an unfinished trip and asks to cancel it
+  first; the driver confirms. The destination is the place MapQuest finds nearest to the point, so a
+  trip can end a little away from the cached track.
+- **What it posts** (10.34.0): channel `NavigationNotificationChannel`, title = only the distance
+  (`300ft`, `0.2mi`), text = the road, large icon = the turn, one of MapQuest's own drawables. No ETA.
+  In French with a route in Paris it still used miles and feet. The harness reads no icons, so it
+  reports these cards under "Recognised only by a fallback rule". To check the arrows, install a
+  PebbleNTN debug build on the emulator and read its debug history.
 
 ## Known limits
 

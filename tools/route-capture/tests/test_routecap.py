@@ -371,6 +371,59 @@ class VelaMapsTest(unittest.TestCase):
         self.assertEqual(2, sum(e["count"] for e in state["known"]["v"]))
 
 
+class MapQuestTest(unittest.TestCase):
+    """The MapQuest driver (#159), without a device."""
+
+    def setUp(self):
+        from routecap import apps
+        self.apps = apps
+        self.mapquest = apps.APPS["mapquest"]
+        self._screen, self._sleep = apps.screen, apps.time.sleep
+        apps.time.sleep = lambda seconds: None
+
+    def tearDown(self):
+        self.apps.screen, self.apps.time.sleep = self._screen, self._sleep
+
+    def start(self, screens, refused=()):
+        screens = iter(screens)
+        self.apps.screen = lambda host: next(screens, "<hierarchy/>")
+        host = FakeHost(refused)
+        route = json.loads((HARNESS / "routes" / "austin-downtown.json").read_text())
+        return self.mapquest.start_navigation(host, route, "car"), host.commands
+
+    @staticmethod
+    def node(**attrs):
+        return "<hierarchy><node " + " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items()) + "/></hierarchy>"
+
+    def test_the_driver_is_registered_under_its_catalog_app(self):
+        self.assertEqual("mapquest", report.app_for_package(self.mapquest.package)["appId"])
+        self.assertTrue(report.bundled_rules("mapquest"))
+
+    def test_navigation_opens_the_first_result_of_a_geo_link(self):
+        result = self.node(content_desc="109 Gibson St W, 1.8 mi", bounds="[0,100][200,300]")
+        started, commands = self.start([result])
+        self.assertTrue(started)
+        self.assertIn('-d "geo:30.2486,-97.7495?q=30.2486,-97.7495" com.mapquest.android.ace', commands[0])
+        self.assertEqual("input tap 100 200", commands[-1])
+
+    def test_an_unfinished_trip_is_cancelled_first(self):
+        cancel = self.node(resource_id="android:id/button1", text="OUI", bounds="[800,1300][1000,1360]")
+        result = self.node(content_desc="109 Gibson St W, 1,8 mi", bounds="[0,100][200,300]")
+        _, commands = self.start([cancel, result])
+        self.assertEqual(["input tap 900 1330", "input tap 100 200"], commands[1:])
+
+    def test_a_refused_link_is_reported(self):
+        self.assertFalse(self.start([], refused=("geo:",))[0])
+
+    def test_its_cards_are_recognised(self):
+        run = {"startedAt": "t", "scenarios": [{"id": "m", "app": "mapquest", "locale": "en-US", "mode": "car",
+               "route": "austin-downtown", "captures": [
+                   {"packageName": self.mapquest.package, "title": "300ft", "text": "W 12th St"},
+                   {"packageName": self.mapquest.package, "title": "0.2mi", "text": "Guadalupe St"}]}]}
+        self.assertTrue(all(report.is_instruction(c) for c in run["scenarios"][0]["captures"]))
+        self.assertEqual(2, report.evaluate(run)["scenarios"]["m"]["matched"])
+
+
 class IssuesTest(unittest.TestCase):
     def test_decides_create_update_or_clear(self):
         self.assertEqual("create", issues.decide(None, 3))

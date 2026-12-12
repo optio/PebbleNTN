@@ -18,6 +18,7 @@ FIRST_RUN_LABELS = ["Skip", "SKIP", "SKIP DOWNLOAD", "Got it", "OK", "Dismiss", 
                     "Keep active",  # OsmAnd's one-time speed-camera choice
                     "Get started",  # Vela Maps' welcome screen
                     "Use system voice",  # Vela Maps' one-time voice choice, shown before its first route
+                    "Skip - I want to be a blue dot",  # MapQuest's avatar choice
                     "Start", "START"]
 # Buttons found by resource id, which doesn't change with the language (a route preview's "Start" is
 # "Démarrer" in French).
@@ -390,7 +391,67 @@ class Citymapper(BundledApp):
         return "Error" not in out
 
 
-APPS = {a.app_id: a for a in (GoogleMaps(), OsmAnd(), OrganicMaps(), CoMaps(), VelaMaps(), Transit(), Citymapper())}
+class MapQuest(BundledApp):
+    """MapQuest (#159). `geo:<lat,lon>?q=<lat,lon>` opens a result list from the current GPS fix; its
+    first result opens a place card, whose "Start" begins guidance. The guidance card (channel
+    NavigationNotificationChannel): title = the distance, text = the road, large icon = the
+    maneuver's drawable.
+
+    MapQuest is a React Native app: its loader only looks for the device's first ABI, so on an
+    x86_64 image an arm64 bundle crashes at start, translation or not. On a rootable image
+    (`setup --image "system-images;android-34;google_apis;x86_64"`), `install` copies the bundle's own
+    arm64 libraries to the app's library folder, which the loader checks first."""
+
+    app_id, package = "mapquest", "com.mapquest.android.ace"
+    RESULT = re.compile(r", [\d.,]+ ?(?:mi|ft|km|m)\b")  # "<place>, 1.8 mi": a result's description
+
+    def install(self, host, bundle: str | None = None) -> str:
+        version = super().install(host, bundle)
+        abis = host.shell("getprop ro.product.cpu.abilist").strip().split(",")
+        split = host.scratch_dir() / f"{self.package}-bundle" / "config.arm64_v8a.apk"
+        if abis[0] == "arm64-v8a" or not split.exists():
+            return version
+        host.adb("root", check=False)
+        time.sleep(5)
+        host.adb("wait-for-device")
+        if host.shell("id -u").strip() != "0":
+            raise RuntimeError("MapQuest's arm64 bundle needs a rootable image (google_apis, not google_apis_playstore)")
+        libs = host.scratch_dir() / "mapquest-libs"
+        libs.mkdir(exist_ok=True)
+        import zipfile
+        with zipfile.ZipFile(split) as z:
+            for n in z.namelist():
+                if n.startswith("lib/arm64-v8a/") and n.endswith(".so"):
+                    (libs / n.rsplit("/", 1)[1]).write_bytes(z.read(n))
+        host.shell("rm -rf /data/local/tmp/mapquest-libs")
+        host.adb("push", host.to_host_path(libs), "/data/local/tmp/", timeout=600)
+        code = host.shell(f"pm path {self.package}").split()[0].replace("package:", "").rsplit("/", 1)[0]
+        host.shell(f"mkdir -p {code}/lib/arm64 && cp /data/local/tmp/mapquest-libs/*.so {code}/lib/arm64/ && "
+                   f"chmod -R 755 {code}/lib && restorecon -R {code}/lib && rm -rf /data/local/tmp/mapquest-libs", timeout=200)
+        return version
+
+    def start_navigation(self, host, route: dict, mode: str) -> bool:
+        """Car only: the place card's "Start" uses the app's current travel mode."""
+        d = route["destination"]
+        point = f"{d['lat']},{d['lon']}"
+        out = host.shell(f'am start -a android.intent.action.VIEW -d "geo:{point}?q={point}" {self.package}', check=False)
+        if "Error" in out:
+            return False
+        for _ in range(8):  # a cold start takes about half a minute; onboarding has no results
+            time.sleep(5)
+            xml = screen(host)
+            if cancel := ui.find_id(xml, ["android:id/button1"]):
+                tap(host, cancel)  # "Cancel navigation?": a restarted app resumes an unfinished trip
+                continue
+            hit = next((n for n in ui.nodes(xml) if self.RESULT.search(n.get("content-desc", "")) and "center" in n), None)
+            if hit:
+                tap(host, (None, hit["center"]))
+                time.sleep(8)
+                break
+        return True
+
+
+APPS = {a.app_id: a for a in (GoogleMaps(), OsmAnd(), OrganicMaps(), CoMaps(), VelaMaps(), Transit(), Citymapper(), MapQuest())}
 
 
 def screen(host) -> str:

@@ -1,7 +1,40 @@
 # Implementation Status
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-12_
 
+## MapQuest: turn arrow, distance and road (2026-12-12, #159)
+
+**Milestone:** post-M12 rules addition (no engine, protocol or watchapp change). Branch
+`feat/mapquest-159`.
+
+**Requirements being implemented.** #159, from emulator trips with MapQuest 10.34.0 in Austin (en-US)
+and Paris (fr-FR), and the resources and action table of APK 10.37.0:
+- MapQuest posts one ongoing notification (channel `NavigationNotificationChannel`). Title = only the
+  distance to the next maneuver, without a space (`300ft`, `0.2mi`), text = its road. The turn is
+  only in the large icon, one of MapQuest's own drawables. No ETA.
+- `rules/bundled/mapquest/any.json`, rule `mapquest-road-step`, any language: arrow from
+  `iconDrawable` (48 drawables), distance from the title, road from the text. The "Starting
+  navigation…" card stays unmatched: it carries the arrival icon but no distance.
+- New catalog app `mapquest`, marked as having official rules; package added to the manifest
+  `<queries>`, which the icon matcher needs to read its drawables. README line added.
+- Fixtures (`rules/fixtures/mapquest.json`) and `MapQuestRulesRegressionTest`; text-fit,
+  setup-progress, app-packages, catalog and workbench lists updated.
+- Route-capture harness: MapQuest driver, `scenarios/mapquest-first.json`, tests and README section.
+
+**Commands executed.** apkeep 1.1.0 + `apksigner verify --print-certs` + `aapt2 dump` on MapQuest;
+`routecap.py install mapquest`, manual trips and `routecap.py run scenarios/mapquest-first.json` on
+`PebbleNTN_Capture_API_34`; a PebbleNTN debug build on the same emulator; `scripts/test-all.sh`.
+
+**Verified on the emulator.** PebbleNTN recorded 52 card groups over five trips: 47 matched
+with the arrow MapQuest showed, 5 were the start card. Icon distances were 2.1 to 3.0, with the next
+maneuver at 27 or more (accepted below 24). Seen live: depart, left and right turn, left U-turn, left
+ramp, entering a highway from the right, right exit, roundabout entry and fifth exit, arrival.
+
+**Known blockers.** None. Not seen live, only mapped from the APK: kilometres and metres, forks, left
+exits, slight and sharp turns, right U-turns, and other roundabout exits. Walking, cycling and transit
+trips weren't tried.
+
+**Next atomic task.** A real drive with MapQuest on the next release.
 ## R8 optimization: Play recommendation (2026-12-10, #162)
 
 **Milestone:** post-M12 build hardening (no app behaviour change). Branch `build/r8-optimization`.
