@@ -235,6 +235,16 @@
       "defaultEnabled": true
     },
     {
+      "appId": "mapquest",
+      "displayName": "MapQuest",
+      "packageNames": [
+        "com.mapquest.android.ace"
+      ],
+      "hasOfficialRules": true,
+      "captureAvailable": true,
+      "defaultEnabled": true
+    },
+    {
       "appId": "pebblentn-fixtures",
       "displayName": "PebbleNTN Fixtures (debug)",
       "packageNames": [

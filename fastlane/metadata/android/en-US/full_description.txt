@@ -9,6 +9,7 @@ Supported navigation apps:
 * CoMaps
 * OsmAnd
 * HERE WeGo
+* MapQuest
 
 Also recognised, so you can add your own rules or share a capture to help add official support:
 

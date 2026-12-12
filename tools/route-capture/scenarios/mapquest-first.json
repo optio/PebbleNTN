@@ -1,0 +1,7 @@
+{
+  "id": "mapquest-first",
+  "description": "MapQuest (#159) by car, in English, on the Austin route (imperial). Needs the rootable Android 14 image, see the README.",
+  "scenarios": [
+    {"id": "mapquest.en-US.car.austin-downtown", "app": "mapquest", "locale": "en-US", "mode": "car", "route": "austin-downtown"}
+  ]
+}

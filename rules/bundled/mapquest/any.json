@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "mapquest-any-2026.12.12",
+  "minimumAppVersionCode": 83,
+  "createdAt": "2026-12-12T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "mapquest-road-step",
+      "comment": "MapQuest (#159): channel NavigationNotificationChannel, title = only the distance to the next maneuver ('0.3mi', '300ft', '1.2km', no space), text = its road. The turn is only in the large icon, one of MapQuest's own drawables, mapped by name from its action table (APK 10.37.0). Any language.",
+      "enabled": true,
+      "priority": 100,
+      "packageNames": [
+        "com.mapquest.android.ace"
+      ],
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|mi|ft|yd)\\s*$"
+        },
+        {
+          "field": "text",
+          "operator": "exists"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "maneuverMap",
+          "field": "iconDrawable",
+          "mapping": {
+            "depart": "STRAIGHT",
+            "continueon": "STRAIGHT",
+            "middlefork": "STRAIGHT",
+            "slightleftturn": "SLIGHT_LEFT",
+            "leftfork": "SLIGHT_LEFT",
+            "leftexit": "SLIGHT_LEFT",
+            "leftramp": "SLIGHT_LEFT",
+            "enterhighwayfromleft": "SLIGHT_LEFT",
+            "leftturn": "LEFT",
+            "sharpleftturn": "SHARP_LEFT",
+            "leftuturn": "UTURN_LEFT",
+            "leftroundaboutenter": "ROUNDABOUT",
+            "leftroundaboutexit1": "ROUNDABOUT",
+            "leftroundaboutexit2": "ROUNDABOUT",
+            "leftroundaboutexit3": "ROUNDABOUT",
+            "leftroundaboutexit4": "ROUNDABOUT",
+            "leftroundaboutexit5": "ROUNDABOUT",
+            "leftroundaboutexit6": "ROUNDABOUT",
+            "leftroundaboutexit7": "ROUNDABOUT",
+            "leftroundaboutexit8": "ROUNDABOUT",
+            "leftroundaboutexit9": "ROUNDABOUT",
+            "leftroundaboutexit10": "ROUNDABOUT",
+            "leftroundaboutexit11": "ROUNDABOUT",
+            "leftroundaboutexit12": "ROUNDABOUT",
+            "leftroundaboutpass": "ROUNDABOUT",
+            "slightrightturn": "SLIGHT_RIGHT",
+            "rightfork": "SLIGHT_RIGHT",
+            "rightexit": "SLIGHT_RIGHT",
+            "rightramp": "SLIGHT_RIGHT",
+            "enterhighwayfromright": "SLIGHT_RIGHT",
+            "rightturn": "RIGHT",
+            "sharprightturn": "SHARP_RIGHT",
+            "rightuturn": "UTURN_RIGHT",
+            "rightroundaboutenter": "ROUNDABOUT",
+            "rightroundaboutexit1": "ROUNDABOUT",
+            "rightroundaboutexit2": "ROUNDABOUT",
+            "rightroundaboutexit3": "ROUNDABOUT",
+            "rightroundaboutexit4": "ROUNDABOUT",
+            "rightroundaboutexit5": "ROUNDABOUT",
+            "rightroundaboutexit6": "ROUNDABOUT",
+            "rightroundaboutexit7": "ROUNDABOUT",
+            "rightroundaboutexit8": "ROUNDABOUT",
+            "rightroundaboutexit9": "ROUNDABOUT",
+            "rightroundaboutexit10": "ROUNDABOUT",
+            "rightroundaboutexit11": "ROUNDABOUT",
+            "rightroundaboutexit12": "ROUNDABOUT",
+            "rightroundaboutpass": "ROUNDABOUT",
+            "arrive": "ARRIVE"
+          }
+        },
+        "distanceMeters": {
+          "type": "distance",
+          "field": "title"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "text"
+        }
+      }
+    }
+  ]
+}
