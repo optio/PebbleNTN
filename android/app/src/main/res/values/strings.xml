@@ -51,6 +51,15 @@
     <string name="dashboard_update_source_fdroid">F-Droid</string>
     <string name="dashboard_update_source_obtainium">Obtainium</string>
     <string name="dashboard_update_source_play">Google Play</string>
+    <!-- The question before an update from outside Google Play (REQ-ANDROID-026, #165). %1$s is a dashboard_update_source_* name. -->
+    <string name="play_offer_title">Update from Google Play instead?</string>
+    <string name="play_offer_body">PebbleNTN is now on Google Play too. It can install this update and keep PebbleNTN up to date from then on.</string>
+    <string name="play_offer_settings_kept">Your settings, your own rules and your history are kept. Don\'t uninstall PebbleNTN first: Google Play updates the app you have.</string>
+    <string name="play_offer_optional">This is optional. Updates from %1$s keep working as before.</string>
+    <string name="play_offer_delay">If Google Play shows Open instead of Update, the new version isn\'t there yet. It can take a day or two.</string>
+    <string name="play_offer_open">Open Google Play</string>
+    <string name="play_offer_continue">Continue with %1$s</string>
+    <string name="play_offer_never_ask">Don\'t ask about Google Play again</string>
     <!-- REQ-ANDROID-020 (#119): the Updates section's first row, for every install source. %1$s is the
          version; %2$s a dashboard_update_source_* name or another installer's package name (not translated). -->
     <string name="dashboard_app_version">Phone app version</string>

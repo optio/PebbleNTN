@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -99,6 +100,11 @@ fun DashboardScreen(
     installRecord: InstallRecord = InstallRecord.UNKNOWN,
     /** Open a source's update destination: the detected one, or one picked once under "Other sources". */
     onOpenUpdateSource: (InstallSource) -> Unit = {},
+    /** Google's Play Store works on this phone, so an update may be offered from it (REQ-ANDROID-026). */
+    playStoreAvailable: Boolean = false,
+    /** The user chose "Don't ask about Google Play again". */
+    playOfferDeclined: Boolean = false,
+    onDeclinePlayOffer: () -> Unit = {},
     onCheckForUpdate: () -> Unit = {},
     autoCheckUpdates: Boolean = false,
     onAutoCheckUpdatesChange: (Boolean) -> Unit = {},
@@ -211,10 +217,11 @@ fun DashboardScreen(
 
             if (updateAvailable) {
                 UpdateAvailableCard(
-                    model = updateCardModel(installSource),
+                    model = updateCardModel(installSource, playStoreAvailable, playOfferDeclined),
                     latestVersion = latestVersion ?: "",
                     appVersion = appVersion,
                     onOpenSource = onOpenUpdateSource,
+                    onDeclinePlayOffer = onDeclinePlayOffer,
                 )
             }
             // Official rules were updated under rules of yours that override them (#58).
@@ -550,8 +557,9 @@ private fun sourceName(source: InstallSource): String = stringResource(
 /**
  * The update-available card (REQ-ANDROID-013, amended by REQ-ANDROID-020 and REQ-ANDROID-022):
  * "Update from {source}" for the install source, the F-Droid or Google Play delay line, and "Other
- * sources", a short list of the other two (not on Google Play, whose card has only its own button). A
- * pick is used once; nothing is stored, so the detected source stays the default.
+ * sources", a short list of the other ones (not on Google Play, whose card has only its own button). A
+ * pick is used once; nothing is stored, so the detected source stays the default. The main button
+ * first asks about Google Play when the model says so (REQ-ANDROID-026).
  */
 @Composable
 private fun UpdateAvailableCard(
@@ -559,8 +567,10 @@ private fun UpdateAvailableCard(
     latestVersion: String,
     appVersion: String,
     onOpenSource: (InstallSource) -> Unit,
+    onDeclinePlayOffer: () -> Unit,
 ) {
     var pickingSource by remember { mutableStateOf(false) }
+    var askingAboutPlay by rememberSaveable { mutableStateOf(false) }
     val body = stringResource(
         if (model.showUninstallHint) R.string.dashboard_update_body else R.string.dashboard_update_body_play,
         latestVersion,
@@ -575,11 +585,30 @@ private fun UpdateAvailableCard(
         title = stringResource(R.string.dashboard_update_title),
         body = if (delay != null) body + "\n\n" + delay else body,
         action = stringResource(R.string.dashboard_update_from, sourceName(model.main)),
-        onAction = { onOpenSource(model.main) },
+        onAction = { if (model.asksAboutPlay) askingAboutPlay = true else onOpenSource(model.main) },
         primary = true,
         secondaryAction = if (model.offersOtherSources) stringResource(R.string.dashboard_update_other_sources) else null,
         onSecondaryAction = { pickingSource = true },
     )
+    if (askingAboutPlay) {
+        PlayOfferDialog(
+            sourceName = sourceName(model.main),
+            onOpenPlay = {
+                askingAboutPlay = false
+                onOpenSource(InstallSource.PLAY)
+            },
+            onContinue = {
+                askingAboutPlay = false
+                onOpenSource(model.main)
+            },
+            onNeverAsk = {
+                askingAboutPlay = false
+                onDeclinePlayOffer()
+                onOpenSource(model.main)
+            },
+            onDismiss = { askingAboutPlay = false },
+        )
+    }
     if (pickingSource) {
         AlertDialog(
             onDismissRequest = { pickingSource = false },

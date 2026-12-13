@@ -40,8 +40,33 @@ class UpdateCardTest {
         assertFalse(model.showUninstallHint)
     }
 
+    /** REQ-ANDROID-026: Google Play is an extra, last in the list, and asked about until declined. */
     @Test
-    fun selfUpdatingSourcesNeverListPlayAndKeepTheUninstallHint() {
+    fun withAPlayStoreEveryOtherSourceListsPlayLastAndAsksUntilDeclined() {
+        for (source in listOf(InstallSource.GITHUB, InstallSource.FDROID, InstallSource.OBTAINIUM)) {
+            val asks = updateCardModel(source, playStoreAvailable = true)
+            assertEquals("$source stays the main source", source, asks.main)
+            assertEquals("$source", InstallSource.PLAY, asks.others.last())
+            assertEquals("$source", 3, asks.others.size)
+            assertTrue("$source", asks.asksAboutPlay)
+
+            val declined = updateCardModel(source, playStoreAvailable = true, playOfferDeclined = true)
+            assertFalse("$source", declined.asksAboutPlay)
+            assertEquals("$source still lists it", InstallSource.PLAY, declined.others.last())
+
+            assertFalse("$source without a Play Store", updateCardModel(source).asksAboutPlay)
+        }
+    }
+
+    @Test
+    fun aPlayInstallIsNeverAskedAboutPlay() {
+        val model = updateCardModel(InstallSource.PLAY, playStoreAvailable = true)
+        assertFalse(model.asksAboutPlay)
+        assertEquals(emptyList<InstallSource>(), model.others)
+    }
+
+    @Test
+    fun withoutAPlayStorePlayIsNeverListedAndTheUninstallHintStays() {
         for (source in listOf(InstallSource.GITHUB, InstallSource.FDROID, InstallSource.OBTAINIUM)) {
             val model = updateCardModel(source)
             assertFalse("$source", InstallSource.PLAY in model.others)

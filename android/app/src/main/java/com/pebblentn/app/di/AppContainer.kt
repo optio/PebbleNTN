@@ -133,6 +133,12 @@ class AppContainer(context: Context) {
     /** What the update features do for [installSource] (REQ-ANDROID-020, REQ-ANDROID-022). */
     val updatePolicy: UpdatePolicy = UpdatePolicy.forSource(installSource)
 
+    /** Google's Play Store works here, read once per start, like the install source (REQ-ANDROID-026). */
+    val playStoreAvailable: Boolean = com.pebblentn.app.update.PlayStore.isAvailable(appContext)
+
+    /** "Don't ask about Google Play again" (REQ-ANDROID-026). */
+    val playOfferRepository = com.pebblentn.app.update.PlayOfferRepository(appContext)
+
     /**
      * Update detection: by default offline, comparing the watchapp version with this app's
      * (REQ-ANDROID-019); the GitHub check is an optional extra, on demand or weekly when turned on

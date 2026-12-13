@@ -51,6 +51,9 @@ class DashboardUpdatesScreenTest {
         prompt: UpdatePrompt = UpdatePrompt.NONE,
         updateAvailable: Boolean = false,
         onOpenSource: (InstallSource) -> Unit = {},
+        playStore: Boolean = false,
+        declined: Boolean = false,
+        onDecline: () -> Unit = {},
     ) {
         compose.setContent {
             DashboardScreen(
@@ -63,6 +66,9 @@ class DashboardUpdatesScreenTest {
                 latestVersion = "0.0.78",
                 appVersion = "0.0.77",
                 onOpenUpdateSource = onOpenSource,
+                playStoreAvailable = playStore,
+                playOfferDeclined = declined,
+                onDeclinePlayOffer = onDecline,
             )
         }
     }
@@ -138,6 +144,79 @@ class DashboardUpdatesScreenTest {
         compose.onNodeWithText("Other sources").assertExists()
         compose.onNodeWithText("uninstall PebbleNTN first", substring = true).assertExists()
         compose.onAllNodesWithText("Google Play", substring = true).assertCountEquals(0)
+    }
+
+    // --- The Google Play offer (REQ-ANDROID-026, #165) -------------------------------------------
+
+    private val opened = mutableListOf<InstallSource>()
+    private var declines = 0
+
+    private fun showOffer(source: InstallSource = InstallSource.GITHUB, playStore: Boolean = true, declined: Boolean = false) =
+        show(source, updateAvailable = true, onOpenSource = { opened += it }, playStore = playStore, declined = declined, onDecline = { declines++ })
+
+    private fun assertNoQuestion() = compose.onAllNodesWithText("Update from Google Play instead?").assertCountEquals(0)
+
+    @Test
+    fun theOfferComesOnlyAfterTheUpdateButtonAndSaysNothingIsLostAndItIsOptional() {
+        showOffer()
+        assertNoQuestion()
+        compose.onNodeWithText("Update from GitHub").performClick()
+        compose.onNodeWithText("Update from Google Play instead?").assertExists()
+        compose.onNodeWithText("Your settings, your own rules and your history are kept.", substring = true).assertExists()
+        compose.onNodeWithText("This is optional. Updates from GitHub keep working as before.").assertExists()
+        assertEquals(emptyList<InstallSource>(), opened)
+    }
+
+    @Test
+    fun openGooglePlayOpensOnlyPlay() {
+        showOffer()
+        compose.onNodeWithText("Update from GitHub").performClick()
+        compose.onNodeWithText("Open Google Play").performClick()
+        assertEquals(listOf(InstallSource.PLAY), opened)
+        assertEquals(0, declines)
+        assertNoQuestion()
+    }
+
+    @Test
+    fun continueKeepsTheOwnSourceAndStoresNothing() {
+        showOffer(InstallSource.OBTAINIUM)
+        compose.onNodeWithText("Update from Obtainium").performClick()
+        compose.onNodeWithText("Continue with Obtainium").performClick()
+        assertEquals(listOf(InstallSource.OBTAINIUM), opened)
+        assertEquals(0, declines)
+    }
+
+    @Test
+    fun neverAskAgainIsStoredAndStillOpensTheOwnSource() {
+        showOffer(InstallSource.FDROID)
+        compose.onNodeWithText("Update from F-Droid").performClick()
+        compose.onNodeWithText("Don't ask about Google Play again").performClick()
+        assertEquals(1, declines)
+        assertEquals(listOf(InstallSource.FDROID), opened)
+    }
+
+    @Test
+    fun onceDeclinedTheButtonOpensTheSourceAtOnce() {
+        showOffer(declined = true)
+        compose.onNodeWithText("Update from GitHub").performClick()
+        assertNoQuestion()
+        assertEquals(listOf(InstallSource.GITHUB), opened)
+    }
+
+    @Test
+    fun withoutAPlayStoreGooglePlayIsNotMentioned() {
+        showOffer(playStore = false)
+        compose.onNodeWithText("Update from GitHub").performClick()
+        compose.onAllNodesWithText("Google Play", substring = true).assertCountEquals(0)
+        assertEquals(listOf(InstallSource.GITHUB), opened)
+    }
+
+    @Test
+    fun aPlayInstallIsNotAsked() {
+        showOffer(InstallSource.PLAY)
+        compose.onNodeWithText("Update from Google Play").performClick()
+        assertNoQuestion()
+        assertEquals(listOf(InstallSource.PLAY), opened)
     }
 
     private val playUpdate = InstallRecord(InstallKind.PLAY, "com.android.vending", firstInstallTime = 1L, lastUpdateTime = 2L)
