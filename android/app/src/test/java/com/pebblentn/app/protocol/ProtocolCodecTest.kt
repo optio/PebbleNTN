@@ -75,7 +75,7 @@ class ProtocolCodecTest {
         assertNull("a ride has no turn distance", msg.intOrNull(Protocol.Keys.DISTANCE_METERS))
         // #94 (FR1.1): protocol 1.2 adds the update flag and LATEST_PHONE_VERSION; #102 makes it 1.3,
         // #132 (When driving) 1.4, #134 (Directions text) 1.5.
-        assertEquals(5, msg.intOrNull(Protocol.Keys.PROTOCOL_MINOR))
+        assertEquals(6, msg.intOrNull(Protocol.Keys.PROTOCOL_MINOR))
     }
 
     @Test

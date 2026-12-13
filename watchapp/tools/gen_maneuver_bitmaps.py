@@ -199,6 +199,24 @@ def transit() -> Canvas:
     return rows
 
 
+def rerouting() -> Canvas:
+    """A road that forks into two equal branches, each ending in a dot: the app is choosing a new
+    route (REQ-WATCH-028). Symmetric and without arrow heads, so it never reads as a direction.
+    """
+    rows = blank()
+
+    def near_segment(u: float, v: float, x0: float, y0: float, x1: float, y1: float, half: float) -> bool:
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0.0, min(1.0, ((u - x0) * dx + (v - y0) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(u - (x0 + t * dx), v - (y0 + t * dy)) <= half
+
+    fill_rect(rows, CENTER - 5.5, 38, CENTER + 5.5, 62)  # the road so far
+    for side in (-1, 1):
+        fill(rows, lambda u, v, side=side: near_segment(u, v, CENTER, 40, CENTER + side * 19, 19, 5.5))
+        fill_disc(rows, CENTER + side * 20, 13, 11)
+    return rows
+
+
 def question() -> Canvas:
     """A question mark: the watch's fallback for a maneuver it could not classify."""
     rows = blank()
@@ -276,6 +294,7 @@ GLYPHS = {
     "roundabout": roundabout,
     "arrive": arrive,
     "transit": transit,
+    "rerouting": rerouting,
     "unknown": question,
 }
 

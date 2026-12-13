@@ -19,7 +19,7 @@ Conditions and extractors read a snapshot field by name: `packageName`, `title`,
 
 ## Rule outputs
 
-A rule's `output` holds extractors for `maneuver`, `distanceMeters`, `primaryText`, `secondaryText`, `etaEpochSeconds`, `stopsRemaining` and `compactText` (#134, REQ-RULE-018), in that schema order. The extractor types are `literal`, `regexCapture`, `fieldCopy`, `firstNonEmpty`, `distance`, `duration`, `maneuverMap`, `normalizeString`, `boundedJoin` and `arrivalClock` (#134, REQ-RULE-019: `field`, optional `pattern`, `group`). A pack that uses `compactText` or `arrivalClock` declares the `minimumAppVersionCode` of the release that understands them.
+A rule's `output` holds extractors for `maneuver`, `distanceMeters`, `primaryText`, `secondaryText`, `etaEpochSeconds`, `stopsRemaining` and `compactText` (#134, REQ-RULE-018), in that schema order. The extractor types are `literal`, `regexCapture`, `fieldCopy`, `firstNonEmpty`, `distance`, `duration`, `maneuverMap`, `normalizeString`, `boundedJoin` and `arrivalClock` (#134, REQ-RULE-019: `field`, optional `pattern`, `group`). A pack that uses `compactText` or `arrivalClock` declares the `minimumAppVersionCode` of the release that understands them. The `maneuver` values are the names in `protocol/protocol-definition.json`; `REROUTING` (#125, REQ-WATCH-028) is for a card that says the route is being recalculated, and its pack declares `minimumAppVersionCode` 94 or later.
 
 ## Rule identifiers
 

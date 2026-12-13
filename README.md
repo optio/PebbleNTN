@@ -26,6 +26,7 @@ PebbleNTN reads your navigation app's notifications and shows the next turn, dis
 - TomTom GO Navigation: distance and road (no arrow yet, #160)
 - Transit GO: the line and the wait from its custom notification (more steps to come, #128)
 - Walking and public-transit directions (Google Maps, English)
+- A "Rerouting" sign instead of the old arrow while the app recalculates (Google Maps, OsmAnd, Vela Maps, HERE WeGo)
 - Automatic watchapp launch when navigation starts (configurable in companion app settings)
 - Accent colours, light/dark, and three arrow styles
 - Metric/imperial, left- or right-hand arrow

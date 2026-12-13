@@ -1,10 +1,36 @@
 {
   "schemaVersion": 1,
-  "minimumAppVersionCode": 83,
+  "minimumAppVersionCode": 94,
   "createdAt": "2026-11-29T00:00:00Z",
   "publisher": "PebbleNTN maintainers",
-  "rulesetVersion": "here-wego-any-2026.11.29",
+  "rulesetVersion": "here-wego-any-2026.12.13",
   "rules": [
+    {
+      "id": "here-wego-rerouting",
+      "comment": "HERE WeGo's own reroute icon (notification_reroute, #125), recognised by name like its turns (#156). Not captured yet. Road and distance on that card belong to the route just left, so neither is shown.",
+      "enabled": true,
+      "priority": 160,
+      "packageNames": [
+        "com.here.app.maps"
+      ],
+      "conditions": [
+        {
+          "field": "iconDrawable",
+          "operator": "equals",
+          "value": "notification_reroute"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "REROUTING"
+        },
+        "primaryText": {
+          "type": "literal",
+          "value": "Rerouting"
+        }
+      }
+    },
     {
       "id": "here-wego-road-step",
       "comment": "HERE WeGo (#146): GUIDANCE_CHANNEL card, title = the road of the next maneuver, text = only the distance ('120 ft', '1.1 mi'). The turn is only in the icon: HERE WeGo sets its notification_* drawable as the small icon (no large icon), recognised by name (#156), and the arrow comes from iconDrawable, mapped from HERE WeGo 4.22's notification_* drawables. Any language. Service cards ('Voice navigation'), empty cards and 'Connected to your car' have no distance text and stay unmatched.",
@@ -76,7 +102,7 @@
             "notification_right_roundabout_pass": "ROUNDABOUT",
             "notification_arrive": "ARRIVE",
             "notification_arrive_at_parking": "ARRIVE",
-            "notification_reroute": "UNKNOWN",
+            "notification_reroute": "REROUTING",
             "notification_ferry": "UNKNOWN"
           },
           "default": "UNKNOWN"

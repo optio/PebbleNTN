@@ -26,6 +26,9 @@ enum class Maneuver(val code: Int) {
     ROUNDABOUT(Protocol.ManeuverCodes.ROUNDABOUT),
     ARRIVE(Protocol.ManeuverCodes.ARRIVE),
     TRANSIT(Protocol.ManeuverCodes.TRANSIT),
+
+    /** Not a turn: the app is working out a new route, so the last arrow no longer applies (#125). */
+    REROUTING(Protocol.ManeuverCodes.REROUTING),
     ;
 
     companion object {

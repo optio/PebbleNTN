@@ -6,7 +6,7 @@ package com.pebblentn.app.protocol
 /** AppMessage protocol constants shared with the Pebble watchapp. */
 object Protocol {
     const val MAJOR = 1
-    const val MINOR = 5
+    const val MINOR = 6
 
     /** AppMessage dictionary keys. */
     object Keys {
@@ -101,6 +101,7 @@ object Protocol {
         const val ROUNDABOUT = 10
         const val ARRIVE = 11
         const val TRANSIT = 12
+        const val REROUTING = 13
     }
 
     /** Values for the [Keys.ERROR_CODE] field. */

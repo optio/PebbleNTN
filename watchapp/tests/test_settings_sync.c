@@ -139,7 +139,7 @@ int main(void) {
   expect_int("protocol key of the imperial speed", PBNTN_KEY_SETTING_ACCENT + SET_DRIVING_SPEED_IMPERIAL,
              PBNTN_KEY_SETTING_DRIVING_SPEED_IMPERIAL);
   // #134: Directions text, protocol 1.5, key 44, persist key 32; Full by default on every watch.
-  expect_int("protocol 1.5", PBNTN_PROTOCOL_MINOR, 5);
+  expect_int("protocol 1.6", PBNTN_PROTOCOL_MINOR, 6);
   expect_int("protocol key of Directions text", PBNTN_KEY_SETTING_ACCENT + SET_DIRECTIONS_TEXT,
              PBNTN_KEY_SETTING_DIRECTIONS_TEXT);
   expect_int("key 44", PBNTN_KEY_SETTING_DIRECTIONS_TEXT, 44);

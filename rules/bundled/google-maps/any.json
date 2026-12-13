@@ -1,10 +1,90 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "google-maps-any-2026.11.21",
-  "minimumAppVersionCode": 83,
+  "rulesetVersion": "google-maps-any-2026.12.13",
+  "minimumAppVersionCode": 94,
   "createdAt": "2026-10-11T00:00:00Z",
   "publisher": "PebbleNTN maintainers",
   "rules": [
+    {
+      "id": "google-maps-rerouting",
+      "enabled": true,
+      "priority": 210,
+      "packageNames": [
+        "com.google.android.apps.maps"
+      ],
+      "comment": "Route recalculation (#125): the last arrow belongs to the route just left, so the watch shows the rerouting glyph instead. No locales: Maps may run in another language than the phone. en, de, fr, es, it, ja and zh-TW are DA_REROUTING in Maps 26.14; nl, pt, pl and zh-CN are usual wording, to be checked against captures. The whole title must match, so 'Rerouting to avoid ...' prompts don't.",
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "(?i)^\\s*(?:rerouting|route wird neu berechnet|calcul du nouvel itinéraire|redirigiendo|rielaborazione percorso|経路の再検索中|正在重新(?:規劃|规划|計算|计算)路[線线]|route wordt opnieuw berekend|(?:nieuwe )?route (?:opnieuw )?berekenen|(?:a )?recalcula(?:ndo|r)(?: (?:a |o )?(?:rota|trajeto|percurso|ruta))?|(?:ponowne )?(?:wyznaczanie|obliczanie) (?:nowej )?trasy|zmiana trasy)\\s*(?:…|\\.{3})?\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "REROUTING"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "title"
+        },
+        "secondaryText": {
+          "type": "regexCapture",
+          "field": "subText",
+          "pattern": "(\\d{1,2}:\\d{2}(?:\\s*[AaPp][Mm])?)",
+          "group": 1
+        },
+        "etaEpochSeconds": {
+          "type": "arrivalClock",
+          "field": "subText",
+          "pattern": "(\\d{1,2}:\\d{2}(?:\\s*[AaPp][Mm])?)",
+          "group": 1
+        }
+      }
+    },
+    {
+      "id": "google-maps-rerouting-no-title",
+      "enabled": true,
+      "priority": 210,
+      "packageNames": [
+        "com.google.android.apps.maps"
+      ],
+      "comment": "google-maps-rerouting for the classic card, which has the message in text and no title.",
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "notExists"
+        },
+        {
+          "field": "text",
+          "operator": "regex",
+          "value": "(?i)^\\s*(?:rerouting|route wird neu berechnet|calcul du nouvel itinéraire|redirigiendo|rielaborazione percorso|経路の再検索中|正在重新(?:規劃|规划|計算|计算)路[線线]|route wordt opnieuw berekend|(?:nieuwe )?route (?:opnieuw )?berekenen|(?:a )?recalcula(?:ndo|r)(?: (?:a |o )?(?:rota|trajeto|percurso|ruta))?|(?:ponowne )?(?:wyznaczanie|obliczanie) (?:nowej )?trasy|zmiana trasy)\\s*(?:…|\\.{3})?\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "REROUTING"
+        },
+        "primaryText": {
+          "type": "fieldCopy",
+          "field": "text"
+        },
+        "secondaryText": {
+          "type": "regexCapture",
+          "field": "subText",
+          "pattern": "(\\d{1,2}:\\d{2}(?:\\s*[AaPp][Mm])?)",
+          "group": 1
+        },
+        "etaEpochSeconds": {
+          "type": "arrivalClock",
+          "field": "subText",
+          "pattern": "(\\d{1,2}:\\d{2}(?:\\s*[AaPp][Mm])?)",
+          "group": 1
+        }
+      }
+    },
     {
       "id": "google-maps-icon-step",
       "enabled": true,

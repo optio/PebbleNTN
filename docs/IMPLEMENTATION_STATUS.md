@@ -2,6 +2,36 @@
 
 _Last updated: 2026-12-13_
 
+## Rerouting state on the watch (2026-12-13, #125)
+
+**Milestone:** post-M12 feature (protocol 1.6, phone app, rules and watchapp). Branch
+`feat/rerouting-125`.
+
+**Requirements being implemented.** REQ-WATCH-028 (new):
+- Maneuver code 13 `REROUTING`, a forked-road glyph in every pack and size, no distance, the app's own
+  message as the road line. Never vibrates; the same instruction after it doesn't buzz again (phone:
+  `ReducerState.lastSentManeuver`; watch: `instruction_change.c`, which replaces the text copy with a
+  hash).
+- Google Maps: `google-maps-rerouting` and `-no-title` in `any.json`, all languages in one pattern.
+  en, de, fr, es, it, ja and zh-TW are the string `DA_REROUTING` of Maps 26.14; most are also in old
+  route-capture runs. Spanish "Redirigiendo..." was unknown until now.
+- OsmAnd: new `osmand/any.json`. A title with a distance but no turn (`0 m • `) is OsmAnd's off-route
+  state: its source gives only that turn type an empty name. It was taken for an at-the-maneuver card.
+- Vela Maps "Rerouting…" (from its source) and HERE WeGo's `notification_reroute` icon.
+- Organic Maps posts no such card (its source), and CoMaps is its fork, so neither has a rule.
+
+**Commands executed.** `scripts/generate-protocol.sh`; `watchapp/tools/gen_maneuver_bitmaps.py`;
+`aapt2 dump resources` on the capture emulator's Google Maps; `pebble build` and emulator screenshots on
+all five platforms; `scripts/test-all.sh`. The saved route-capture runs replayed with the new rules:
+130 distinct rerouting cards recognised, none missed. aplite free heap at load 3483 bytes (was
+3431): the watch now keeps only the glyph on screen loaded instead of every one it has drawn.
+
+**Known blockers.** None. Not confirmed by a capture or the app's own strings: Google Maps in Dutch,
+Portuguese, Polish and Simplified Chinese, Vela Maps, and the HERE WeGo card. Where the wording differs,
+the watch keeps the last arrow, as before. Not tried on a real watch.
+
+**Next atomic task.** Review and merge the pull request.
+
 ## Offer Google Play when an update is available (2026-12-13, #165)
 
 **Milestone:** post-M12 feature (phone app only; no protocol or watchapp change). Branch

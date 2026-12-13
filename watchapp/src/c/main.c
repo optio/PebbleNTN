@@ -29,6 +29,7 @@
 #include "eta_text.h"
 #include "generated/protocol.h"
 #include "glance_text.h"
+#include "instruction_change.h"
 #include "settings_window.h"
 #include "panel_layout.h"
 #include "phone_version.h"
@@ -62,7 +63,7 @@ static Layer *s_road_layer;    // road name
 static Layer *s_message_layer; // connecting / no navigation / arrived
 static TextLayer *s_notice_layer;  // what a shortcut just changed, for NOTICE_MS (REQ-WATCH-024)
 
-static GBitmap *s_maneuver_bitmaps[PBNTN_MANEUVER_TRANSIT + 1];
+static GBitmap *s_maneuver_bitmap;  // the glyph on screen, see maneuver_bitmap()
 
 // The full-screen message layer shows one of three things (REQ-WATCH-017): a plain centred line
 // (Connecting / No navigation / Arrived / errors), the connect countdown, or the install-the-app QR
@@ -104,7 +105,8 @@ static int32_t s_distance_meters = -1;
 // Public-transit stops left (protocol 1.1, REQ-WATCH-018); -1 when the phone sent none.
 static int32_t s_stops_remaining = -1;
 static int32_t s_flags = 0;
-static int s_last_maneuver = -1;
+// The last instruction shown, for telling a new one from a resend (REQ-WATCH-009).
+static InstructionMemory s_last_instruction = { .maneuver = -1 };
 // Whether the early warning has fired for the current instruction (REQ-WATCH-022).
 static EarlyWarnState s_early_warn = { .warned_at_m = -1 };
 static bool s_showing_message = true;
@@ -123,11 +125,11 @@ static char s_message_buf[96];
 // Resource id for a maneuver within the selected glyph pack (REQ-WATCH-012). The pack only chooses
 // which bundled bitmap is drawn; the maneuver code from the phone is unchanged.
 //
-// package.json lists each pack's 13 glyphs in maneuver-code order from STRAIGHT to TRANSIT, then
+// package.json lists each pack's 14 glyphs in maneuver-code order from STRAIGHT to REROUTING, then
 // UNKNOWN, and Classic, Bold, Outline one after the other, so the ids are one block per pack and the
 // lookup is arithmetic (a switch per pack took code, which is heap on aplite, #102). The asserts
 // below fail the build if package.json is ever reordered.
-#define GLYPHS_PER_PACK 13
+#define GLYPHS_PER_PACK 14
 #define GLYPH_AT(pack, index) (RESOURCE_ID_MANEUVER_STRAIGHT + (pack) * GLYPHS_PER_PACK + (index))
 #define CHECK_GLYPH(prefix, name)                                                            \
   _Static_assert(RESOURCE_ID_MANEUVER_##prefix##name ==                                        \
@@ -141,49 +143,44 @@ static char s_message_buf[96];
   CHECK_GLYPH(prefix, SHARP_LEFT); CHECK_GLYPH(prefix, SLIGHT_RIGHT); CHECK_GLYPH(prefix, RIGHT); \
   CHECK_GLYPH(prefix, SHARP_RIGHT); CHECK_GLYPH(prefix, UTURN_LEFT);                            \
   CHECK_GLYPH(prefix, UTURN_RIGHT); CHECK_GLYPH(prefix, ROUNDABOUT); CHECK_GLYPH(prefix, ARRIVE); \
-  CHECK_GLYPH(prefix, TRANSIT);                                                                \
+  CHECK_GLYPH(prefix, TRANSIT); CHECK_GLYPH(prefix, REROUTING);                                \
   _Static_assert(RESOURCE_ID_MANEUVER_##prefix##UNKNOWN ==                                     \
                      GLYPH_AT(GLYPH_PACK_##prefix##ID, GLYPHS_PER_PACK - 1),                   \
                  "UNKNOWN closes each pack's block: " #prefix)
 CHECK_PACK();
 CHECK_PACK(BOLD_);
 CHECK_PACK(OUTLINE_);
-_Static_assert(PBNTN_MANEUVER_STRAIGHT == 1 && PBNTN_MANEUVER_TRANSIT == GLYPHS_PER_PACK - 1,
-               "maneuver codes 1..12 are the glyphs before UNKNOWN");
+_Static_assert(PBNTN_MANEUVER_STRAIGHT == 1 && PBNTN_MANEUVER_REROUTING == GLYPHS_PER_PACK - 1,
+               "maneuver codes 1..13 are the glyphs before UNKNOWN");
 
 static uint32_t maneuver_resource_id(int maneuver, GlyphPack pack) {
-  const int index = (maneuver >= PBNTN_MANEUVER_STRAIGHT && maneuver <= PBNTN_MANEUVER_TRANSIT)
+  const int index = (maneuver >= PBNTN_MANEUVER_STRAIGHT && maneuver <= PBNTN_MANEUVER_REROUTING)
                         ? maneuver - PBNTN_MANEUVER_STRAIGHT
                         : GLYPHS_PER_PACK - 1;  // UNKNOWN
   return GLYPH_AT((pack < GLYPH_PACK_COUNT) ? pack : GLYPH_PACK_CLASSIC, index);
 }
 
-// The maneuver bitmaps are cached; the cache belongs to one pack. When the user switches packs the
-// whole cache is dropped so the next draw loads the new pack's bitmaps.
-static GlyphPack s_cached_pack = GLYPH_PACK_CLASSIC;
+// The glyph on screen is kept loaded, and replaced when the maneuver or the glyph pack changes. Only
+// one is ever drawn, and one is all aplite has the heap for.
+static uint32_t s_maneuver_bitmap_id;
 
-static void drop_maneuver_bitmaps(void) {
-  for (unsigned i = 0; i < ARRAY_LENGTH(s_maneuver_bitmaps); i++) {
-    if (s_maneuver_bitmaps[i] != NULL) {
-      gbitmap_destroy(s_maneuver_bitmaps[i]);
-      s_maneuver_bitmaps[i] = NULL;
-    }
+static void drop_maneuver_bitmap(void) {
+  if (s_maneuver_bitmap != NULL) {
+    gbitmap_destroy(s_maneuver_bitmap);
+    s_maneuver_bitmap = NULL;
   }
 }
 
 static GBitmap *maneuver_bitmap(int maneuver) {
-  const GlyphPack pack = settings_glyph_pack();
-  if (pack != s_cached_pack) {
-    drop_maneuver_bitmaps();
-    s_cached_pack = pack;
+  const uint32_t id = maneuver_resource_id(maneuver, settings_glyph_pack());
+  if (id != s_maneuver_bitmap_id) {
+    drop_maneuver_bitmap();
+    s_maneuver_bitmap_id = id;
   }
-  if (maneuver < 0 || maneuver > PBNTN_MANEUVER_TRANSIT) {
-    maneuver = PBNTN_MANEUVER_UNKNOWN;
+  if (s_maneuver_bitmap == NULL) {
+    s_maneuver_bitmap = gbitmap_create_with_resource(id);
   }
-  if (s_maneuver_bitmaps[maneuver] == NULL) {
-    s_maneuver_bitmaps[maneuver] = gbitmap_create_with_resource(maneuver_resource_id(maneuver, pack));
-  }
-  return s_maneuver_bitmaps[maneuver];
+  return s_maneuver_bitmap;
 }
 
 // The glyphs ship as black-on-white images, built as 1-bit palettised bitmaps on every platform
@@ -860,12 +857,6 @@ static void render_navigation(DictionaryIterator *iter) {
   s_navigating = true;
   s_flags = flags_t ? flags_t->value->int32 : 0;
 
-  // Remember the previous primary text so "new info" can be told apart from a plain resend of the
-  // same instruction (Google Maps resends the current step as the distance counts down).
-  char prev_primary[PRIMARY_TEXT_MAX + 1];
-  strncpy(prev_primary, s_primary_buf, sizeof(prev_primary));
-  prev_primary[PRIMARY_TEXT_MAX] = '\0';
-
   if (primary_t && primary_t->length > 0) {
     strncpy(s_primary_buf, primary_t->value->cstring, PRIMARY_TEXT_MAX);
     s_primary_buf[PRIMARY_TEXT_MAX] = '\0';
@@ -885,10 +876,13 @@ static void render_navigation(DictionaryIterator *iter) {
   // "New info" is a changed instruction, not a resend of the same one while the distance ticks
   // down: a different maneuver, or a different primary (road/instruction) text. This is what the
   // maneuver-change gate and the watch-side vibration both key off of, so neither buzzes on every
-  // distance update (REQ-WATCH-009).
-  const bool maneuver_changed = (s_maneuver != s_last_maneuver);
-  const bool primary_changed = (strncmp(prev_primary, s_primary_buf, sizeof(prev_primary)) != 0);
-  const bool new_info = maneuver_changed || primary_changed;
+  // distance update (REQ-WATCH-009). Rerouting is never new info, and the instruction after it is
+  // compared with the one before it (REQ-WATCH-028).
+  const bool rerouting = s_maneuver == PBNTN_MANEUVER_REROUTING;
+  const InstructionChange change =
+      instruction_change_update(&s_last_instruction, s_maneuver, s_primary_buf, rerouting);
+  const bool maneuver_changed = change == INSTRUCTION_NEW_MANEUVER;
+  const bool new_info = change != INSTRUCTION_SAME;
 
   // Vibration (REQ-WATCH-016): when the user has chosen a watch-side pattern, it fires on new info
   // with the selected pattern/intensity and supersedes the phone's simple request. Short pulse, the
@@ -908,7 +902,9 @@ static void render_navigation(DictionaryIterator *iter) {
 
   // Early warning (REQ-WATCH-022): a separate buzz as the maneuver comes within the chosen distance,
   // once per instruction or on every closer update. A new-instruction buzz in the same update wins.
-  if (early_warn_should_fire(&s_early_warn, settings_early_warn_distance(),
+  // Rerouting has nothing to warn about, and leaves the state for the instruction that follows.
+  if (!rerouting &&
+      early_warn_should_fire(&s_early_warn, settings_early_warn_distance(),
                              settings_early_warn_repeat(), new_info, new_info_buzzed,
                              s_distance_meters, s_maneuver == PBNTN_MANEUVER_TRANSIT)) {
     settings_early_warn_play();
@@ -922,7 +918,6 @@ static void render_navigation(DictionaryIterator *iter) {
   } else if (s_flags & PBNTN_FLAG_ACTIVATE_BACKLIGHT_MASK) {
     light_enable_interaction();
   }
-  s_last_maneuver = s_maneuver;
 }
 
 // --- Phone app update notice (REQ-WATCH-023, #94) --------------------------------------------
@@ -1139,7 +1134,7 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
       handle_stopped(iter);
       break;
     case PBNTN_EVENT_NO_ACTIVE_NAVIGATION:
-      s_last_maneuver = -1;
+      instruction_memory_reset(&s_last_instruction);
       s_navigating = false;
       early_warn_reset(&s_early_warn);
       // While an update is recorded the idle text points at it, every time (FR5.1).
@@ -1373,7 +1368,7 @@ static void window_unload(Window *window) {
 // draw reloads anyway, the cached maneuver glyphs and the QR, so the menus stacked on top fit
 // aplite's heap with the shortcuts in (REQ-WATCH-024, #12).
 static void window_disappear(Window *window) {
-  drop_maneuver_bitmaps();
+  drop_maneuver_bitmap();
   if (s_qr_bitmap != NULL) {
     gbitmap_destroy(s_qr_bitmap);
     s_qr_bitmap = NULL;
@@ -1466,7 +1461,7 @@ static void deinit(void) {
   if (s_qr_bitmap != NULL) {
     gbitmap_destroy(s_qr_bitmap);
   }
-  drop_maneuver_bitmaps();
+  drop_maneuver_bitmap();
   update_notice_window_deinit();
   window_destroy(s_window);
 }

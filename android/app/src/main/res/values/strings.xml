@@ -229,6 +229,7 @@
     <string name="maneuver_roundabout">Roundabout</string>
     <string name="maneuver_arrive">Arrive</string>
     <string name="maneuver_transit">Transit ride</string>
+    <string name="maneuver_rerouting">Rerouting</string>
     <string name="disposition_matched">Recognised</string>
     <string name="disposition_unmatched">Not recognised</string>
     <string name="disposition_non_maneuver">Not a direction</string>

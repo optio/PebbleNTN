@@ -69,7 +69,7 @@ class OsmandRulesRegressionTest {
 
     private val bundledRules: LayeredRules by lazy {
         // Every bundled OsmAnd language; the engine picks by each fixture's locale (#16 Italian, #61 German, #57 fr/es/nl/pt/pl/zh).
-        LayeredRules(bundled = listOf("en", "it", "de", "fr", "es", "nl", "pt", "pl", "zh").flatMap { RulesetCodec.parse(resource("/rules/bundled/osmand/$it.json")).rules })
+        LayeredRules(bundled = listOf("any", "en", "it", "de", "fr", "es", "nl", "pt", "pl", "zh").flatMap { RulesetCodec.parse(resource("/rules/bundled/osmand/$it.json")).rules })
     }
 
     private val fixtures: List<Fixture> by lazy {
@@ -151,8 +151,9 @@ class OsmandRulesRegressionTest {
     @Test
     fun arriveRanksBelowEveryManeuverRule() {
         // Per language (the id's suffix; the Chinese rules have no locales): each language's arrive
-        // rule against that language's maneuver rules.
-        for ((language, rules) in bundledRules.bundled.groupBy { it.id.substringAfterLast('-') }) {
+        // rule against that language's maneuver rules. The off-route rule (#125) is for every language.
+        val perLanguage = bundledRules.bundled.filterNot { it.id == "osmand-off-route" }
+        for ((language, rules) in perLanguage.groupBy { it.id.substringAfterLast('-') }) {
             // The -street variants (#134) sit one step above their base rule, so they count as maneuvers.
             val arrive = rules.single { it.id == "osmand-arrive-$language" }
             val lowestManeuver = rules.filterNot { it.id == arrive.id }.minOf { it.priority }

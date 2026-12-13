@@ -63,6 +63,11 @@ data class ReducerState(
     val watchCompatible: Boolean = true,
     /** Last instruction actually sent to the watch, for dedup and maneuver-change detection. */
     val lastSentInstruction: NavigationInstruction? = null,
+    /**
+     * Last maneuver sent that is a real instruction, i.e. not [Maneuver.REROUTING]. A reroute is
+     * compared past: the same maneuver after it is not a new one (REQ-WATCH-028).
+     */
+    val lastSentManeuver: Maneuver? = null,
     /** Latest arrival estimate of the current session, for carry-over (REQ-ANDROID-014). */
     val knownEta: KnownEta? = null,
 )
@@ -152,10 +157,13 @@ object NavigationSessionReducer {
         val materialChange = !wasNavigatingSameSession || state.lastSentInstruction != instruction
 
         var lastSent = state.lastSentInstruction
+        var lastSentManeuver = state.lastSentManeuver
         if (state.watchReady && state.watchCompatible && materialChange) {
-            val maneuverChanged = state.lastSentInstruction?.maneuver != instruction.maneuver
+            val rerouting = instruction.maneuver == Maneuver.REROUTING
+            val maneuverChanged = !rerouting && state.lastSentManeuver != instruction.maneuver
             effects += ReducerEffect.SendState(navigating, flagsForNavigating(state.settings, stale = false, maneuverChanged))
             lastSent = instruction
+            if (!rerouting) lastSentManeuver = instruction.maneuver
         }
 
         return ReducerResult(
@@ -164,6 +172,7 @@ object NavigationSessionReducer {
                 nextSessionId = nextSessionId,
                 launchedSessionId = launchedSessionId,
                 lastSentInstruction = lastSent,
+                lastSentManeuver = lastSentManeuver,
                 knownEta = knownEta,
             ),
             effects = effects,
@@ -206,6 +215,7 @@ object NavigationSessionReducer {
                 current = stopped,
                 launchedSessionId = null,
                 lastSentInstruction = null,
+                lastSentManeuver = null,
                 knownEta = null,
             ),
             effects = effects,
@@ -252,7 +262,12 @@ object NavigationSessionReducer {
                 val stale = isStale(current.stateTimestampSeconds, atEpochSeconds)
                 val updated = current.copy(stale = stale)
                 ReducerResult(
-                    state = state.copy(current = updated, lastSentInstruction = current.instruction),
+                    state = state.copy(
+                        current = updated,
+                        lastSentInstruction = current.instruction,
+                        lastSentManeuver = current.instruction.maneuver.takeIf { it != Maneuver.REROUTING }
+                            ?: state.lastSentManeuver,
+                    ),
                     effects = listOf(
                         ReducerEffect.SendState(
                             updated,

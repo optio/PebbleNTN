@@ -1,6 +1,6 @@
 {
   "protocolMajor": 1,
-  "protocolMinor": 5,
+  "protocolMinor": 6,
   "keys": {
     "EVENT": 0,
     "PROTOCOL_MAJOR": 1,

@@ -33,6 +33,7 @@ object DisplayLabels {
         Maneuver.ROUNDABOUT -> R.string.maneuver_roundabout
         Maneuver.ARRIVE -> R.string.maneuver_arrive
         Maneuver.TRANSIT -> R.string.maneuver_transit
+        Maneuver.REROUTING -> R.string.maneuver_rerouting
     }
 
     /** The watch's own glyph for a maneuver (watchapp/tools/gen_maneuver_bitmaps.py), as a tintable mask. */
@@ -51,6 +52,7 @@ object DisplayLabels {
         Maneuver.ROUNDABOUT -> R.drawable.ic_maneuver_roundabout
         Maneuver.ARRIVE -> R.drawable.ic_maneuver_arrive
         Maneuver.TRANSIT -> R.drawable.ic_maneuver_transit
+        Maneuver.REROUTING -> R.drawable.ic_maneuver_rerouting
     }
 
     /** A debug event's disposition; an unknown (future) value falls back to a generic label. */
