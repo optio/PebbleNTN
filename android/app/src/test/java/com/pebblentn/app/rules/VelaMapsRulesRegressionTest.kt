@@ -90,7 +90,7 @@ class VelaMapsRulesRegressionTest {
     fun bundledRulesetIsValidAndListsOnlyVela() {
         assertTrue(ruleset.rules.isNotEmpty())
         assertTrue(ruleset.rules.all { it.packageNames == listOf("app.vela") && it.locales == listOf("en") })
-        assertEquals("vela-maps-en-2026.11.10", ruleset.rulesetVersion)
+        assertEquals("vela-maps-en-2026.12.13", ruleset.rulesetVersion)
         assertTrue("credits the proposal", "#120" in ruleset.publisher)
     }
 

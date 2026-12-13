@@ -388,4 +388,68 @@ class NavigationSessionReducerTest {
         state = reducer.reduce(state, ReducerEvent.InstructionReceived(turnCard.copy(distanceMeters = 20), limit + 1)).state
         assertEquals("age counts from when the ETA was seen, not reused", null, eta(state))
     }
+
+    // --- Rerouting (REQ-WATCH-028) ---------------------------------------------------------------
+
+    private val reroutingCard = instr(Maneuver.REROUTING, primary = "Rerouting...")
+
+    /** Feed [instructions] one second apart to a ready watch; returns what was sent for each. */
+    private fun sendAll(vararg instructions: NavigationInstruction): List<ReducerEffect.SendState> {
+        var state = reducer.reduce(ReducerState(), ReducerEvent.WatchReady(Protocol.MAJOR, Protocol.MINOR, 0)).state
+        return instructions.mapIndexed { i, instruction ->
+            val result = reducer.reduce(state, ReducerEvent.InstructionReceived(instruction, i + 1L))
+            state = result.state
+            sendEffects(result).single()
+        }
+    }
+
+    private fun vibrates(send: ReducerEffect.SendState) =
+        hasFlag(send.flags, Protocol.FlagMasks.VIBRATE_ON_MANEUVER_CHANGE_MASK)
+
+    private fun sentManeuver(send: ReducerEffect.SendState) =
+        (send.state as NavigationState.Navigating).instruction.maneuver
+
+    @Test
+    fun reroutingIsSentButNeverVibrates() {
+        val sent = sendAll(turnCard, reroutingCard)
+        assertTrue(vibrates(sent[0]))
+        assertEquals(Maneuver.REROUTING, sentManeuver(sent[1]))
+        assertFalse(vibrates(sent[1]))
+    }
+
+    @Test
+    fun theSameManeuverAfterReroutingDoesNotVibrateAgain() {
+        val sent = sendAll(turnCard, reroutingCard, turnCard)
+        assertEquals(Maneuver.LEFT, sentManeuver(sent[2]))
+        assertFalse(vibrates(sent[2]))
+    }
+
+    @Test
+    fun aDifferentManeuverAfterReroutingVibrates() {
+        assertTrue(vibrates(sendAll(turnCard, reroutingCard, instr(Maneuver.RIGHT, 80))[2]))
+    }
+
+    @Test
+    fun aRouteThatStartsReroutingVibratesForItsFirstInstruction() {
+        val sent = sendAll(reroutingCard, turnCard)
+        assertFalse(vibrates(sent[0]))
+        assertTrue(vibrates(sent[1]))
+    }
+
+    @Test
+    fun aWatchReconnectingWhileReroutingStillKnowsTheInstructionBefore() {
+        var state = reducer.reduce(ReducerState(), ReducerEvent.WatchReady(Protocol.MAJOR, Protocol.MINOR, 0)).state
+        state = reducer.reduce(state, ReducerEvent.InstructionReceived(turnCard, 1)).state
+        state = reducer.reduce(state, ReducerEvent.InstructionReceived(reroutingCard, 2)).state
+        state = reducer.reduce(state, ReducerEvent.WatchReady(Protocol.MAJOR, Protocol.MINOR, 3)).state
+        assertFalse(vibrates(sendEffects(reducer.reduce(state, ReducerEvent.InstructionReceived(turnCard, 4))).single()))
+    }
+
+    @Test
+    fun reroutingKeepsTheArrivalTime() {
+        var state = ReducerState()
+        state = reducer.reduce(state, ReducerEvent.InstructionReceived(overview("13:22"), 1)).state
+        state = reducer.reduce(state, ReducerEvent.InstructionReceived(reroutingCard, 2)).state
+        assertEquals("13:22", eta(state))
+    }
 }

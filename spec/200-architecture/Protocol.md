@@ -35,7 +35,7 @@
 | 41–43 | settingDrivingMode, settingDrivingSpeedMetric, settingDrivingSpeedImperial | integer (protocol 1.4; When driving, REQ-WATCH-026) |
 | 44 | settingDirectionsText | integer 0 Full, 1 Compact (protocol 1.5; REQ-WATCH-027, REQ-ANDROID-025) |
 
-The current protocol version is 1.5 (1.4 added the When driving settings, #132; 1.5 Directions text, #134). Minor versions only add optional keys, flag bits and events, which an older peer ignores: a 1.2 watchapp ignores the phone's `SETTINGS`, and a 1.2 phone app ignores the settings keys in `WATCH_READY` and the watch's `SETTINGS`.
+The current protocol version is 1.6 (1.4 added the When driving settings, #132; 1.5 Directions text, #134; 1.6 the maneuver code 13 `REROUTING`, REQ-WATCH-028, which an older watchapp shows as an unknown maneuver). Minor versions only add optional keys, flag bits and events, which an older peer ignores: a 1.2 watchapp ignores the phone's `SETTINGS`, and a 1.2 phone app ignores the settings keys in `WATCH_READY` and the watch's `SETTINGS`.
 
 ### Watch settings (protocol 1.3)
 

@@ -273,6 +273,18 @@
         },
         {
           "type": "bitmap",
+          "name": "MANEUVER_REROUTING",
+          "file": "images/rerouting.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
           "name": "MANEUVER_ARRIVE",
           "file": "images/emery/arrive.png",
           "memoryFormat": "1BitPalette",
@@ -284,6 +296,15 @@
           "type": "bitmap",
           "name": "MANEUVER_TRANSIT",
           "file": "images/emery/transit.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MANEUVER_REROUTING",
+          "file": "images/emery/rerouting.png",
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "emery"
@@ -546,6 +567,18 @@
         },
         {
           "type": "bitmap",
+          "name": "MANEUVER_BOLD_REROUTING",
+          "file": "images/bold/rerouting.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
           "name": "MANEUVER_BOLD_ARRIVE",
           "file": "images/emery/bold/arrive.png",
           "memoryFormat": "1BitPalette",
@@ -557,6 +590,15 @@
           "type": "bitmap",
           "name": "MANEUVER_BOLD_TRANSIT",
           "file": "images/emery/bold/transit.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MANEUVER_BOLD_REROUTING",
+          "file": "images/emery/bold/rerouting.png",
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "emery"
@@ -819,6 +861,18 @@
         },
         {
           "type": "bitmap",
+          "name": "MANEUVER_OUTLINE_REROUTING",
+          "file": "images/outline/rerouting.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
           "name": "MANEUVER_OUTLINE_ARRIVE",
           "file": "images/emery/outline/arrive.png",
           "memoryFormat": "1BitPalette",
@@ -830,6 +884,15 @@
           "type": "bitmap",
           "name": "MANEUVER_OUTLINE_TRANSIT",
           "file": "images/emery/outline/transit.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MANEUVER_OUTLINE_REROUTING",
+          "file": "images/emery/outline/rerouting.png",
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "emery"

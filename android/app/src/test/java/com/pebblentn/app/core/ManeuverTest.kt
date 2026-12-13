@@ -57,6 +57,8 @@ class ManeuverTest {
         assertEquals(Protocol.ManeuverCodes.ARRIVE, Maneuver.ARRIVE.code)
         assertEquals(Protocol.ManeuverCodes.UNKNOWN, Maneuver.UNKNOWN.code)
         assertEquals(Protocol.ManeuverCodes.TRANSIT, Maneuver.TRANSIT.code)
+        assertEquals(Protocol.ManeuverCodes.REROUTING, Maneuver.REROUTING.code)
+        assertEquals("codes are only ever added at the end", 13, Maneuver.REROUTING.code)
         assertNotEquals(Maneuver.LEFT.code, Maneuver.RIGHT.code)
     }
 }

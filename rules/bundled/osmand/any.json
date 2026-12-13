@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "osmand-any-2026.12.13",
+  "minimumAppVersionCode": 94,
+  "createdAt": "2026-12-13T00:00:00Z",
+  "publisher": "PebbleNTN maintainers",
+  "rules": [
+    {
+      "id": "osmand-off-route",
+      "enabled": true,
+      "priority": 200,
+      "packageNames": [
+        "net.osmand",
+        "net.osmand.plus",
+        "net.osmand.dev",
+        "net.osmand.huawei"
+      ],
+      "comment": "Off the route (#125): OsmAnd's title is '<distance> • <turn>', and only its off-route turn type has an empty name (NavigationNotification and RouteCalculationResult.toString in its source), so '0 m • ' means it left the route and is recalculating. Same in every language. The distance is how far off the route it is, so it isn't shown. ETA: the summary line's arrival clock.",
+      "conditions": [
+        {
+          "field": "title",
+          "operator": "regex",
+          "value": "^\\s*\\d+(?:[.,]\\d+)?\\s*[^\\d•\\s]{1,10}\\s*•\\s*$"
+        }
+      ],
+      "output": {
+        "maneuver": {
+          "type": "literal",
+          "value": "REROUTING"
+        },
+        "primaryText": {
+          "type": "literal",
+          "value": "Rerouting"
+        },
+        "secondaryText": {
+          "type": "regexCapture",
+          "field": "bigText",
+          "pattern": "(?m)^[^•\\n]+•[^•\\n]+•\\s*([^•\\n]*?\\d{1,2}:\\d{2}[^•\\n]*?)\\s*(?:•|$)",
+          "group": 1
+        },
+        "etaEpochSeconds": {
+          "type": "arrivalClock",
+          "field": "bigText",
+          "pattern": "(?m)^[^•\\n]+•[^•\\n]+•\\s*([^•\\n]*?\\d{1,2}:\\d{2}[^•\\n]*?)\\s*(?:•|$)",
+          "group": 1
+        }
+      }
+    }
+  ]
+}

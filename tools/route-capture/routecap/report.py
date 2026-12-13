@@ -127,7 +127,7 @@ def _numberless(value) -> str:
 
 def known_unmatched(app_id: str) -> list[dict]:
     """The snapshots of the app's `matched: false` fixtures (rules/fixtures/<app>.json): cards
-    deliberately left unshown, like OsmAnd's "0 m • " at the maneuver point."""
+    deliberately left unshown, like Vela Maps' "Navigating" before its first instruction."""
     path = REPO_ROOT / "rules" / "fixtures" / f"{app_id}.json"
     if not path.exists():
         return []
@@ -137,7 +137,7 @@ def known_unmatched(app_id: str) -> list[dict]:
 
 def is_known_unmatched(capture: dict, known: list[dict]) -> bool:
     """Whether a fixture already pins this card as unmatched: every field the fixture sets equals the
-    capture's, numbers aside (so "0 m • " covers "40 m • " too)."""
+    capture's, numbers aside (so "0.3 mi · …" covers "0.5 mi · …" too)."""
     return any(all(_numberless(capture.get(k)) == _numberless(v) for k, v in snap.items()) for snap in known)
 
 

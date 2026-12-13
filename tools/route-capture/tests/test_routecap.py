@@ -196,10 +196,17 @@ class ReportTest(unittest.TestCase):
 
     def test_cards_that_are_not_directions_are_not_counted_as_missing(self):
         starting = {"packageName": "com.google.android.apps.maps", "title": "Starting navigation…"}
-        rerouting = {"packageName": "com.google.android.apps.maps", "title": "Rerouting...", "subText": "Arrive "}
-        state = report.evaluate(self.run_with([starting, rerouting]))
+        waiting = {"packageName": "com.google.android.apps.maps", "title": "Waiting for location...", "subText": "Arrive "}
+        state = report.evaluate(self.run_with([starting, waiting]))
         self.assertEqual([], report.unrecognised(state))
         self.assertEqual(2, len(state["notDirections"]["s1"]))
+
+    def test_rerouting_cards_are_recognised(self):
+        cards = {"google-maps": {"packageName": "com.google.android.apps.maps", "title": "Rerouting...", "subText": "Arrive "},
+                 "osmand": {"packageName": "net.osmand.plus", "title": "0 m • ", "bigText": "1.3 mi • 17 min • 15:20 • 0 mph"}}
+        for app, card in cards.items():
+            run = {"startedAt": "t", "scenarios": [{"id": "s", "app": app, "locale": "nl", "mode": "car", "route": "r", "captures": [card]}]}
+            self.assertEqual(1, report.evaluate(run)["scenarios"]["s"]["matched"], app)
 
     def test_fallback_matches_are_listed_for_review(self):
         approach = {"packageName": "com.google.android.apps.maps", "title": "90 m · tipi! Cinquantenaire", "subText": "Arrive 3:37 AM"}
@@ -209,21 +216,22 @@ class ReportTest(unittest.TestCase):
         self.assertIn("Recognised only by a fallback rule", report.markdown("Google Maps", state))
 
     def test_a_card_a_fixture_pins_as_unmatched_is_known_not_unrecognised(self):
-        known = report.known_unmatched("osmand")
-        self.assertTrue(report.is_known_unmatched({"title": "0 m • ", "bigText": "1.3 mi • 17 min • 15:20 • 0 mph"}, known))
-        self.assertFalse(report.is_known_unmatched({"title": "200 m • Turn left"}, known))
-        run = {"startedAt": "t", "scenarios": [{"id": "s", "app": "osmand", "locale": "en", "mode": "car", "route": "r",
-               "captures": [{"packageName": "net.osmand.plus", "title": "0 m • ", "bigText": "1.3 mi • 17 min • 15:20 • 0 mph"}]}]}
+        known = report.known_unmatched("vela-maps")
+        card = {"packageName": "app.vela", "title": "Navigating", "text": "7 min · 2.1 mi · Arrive 3:20 PM"}
+        self.assertTrue(report.is_known_unmatched(card, known))
+        self.assertFalse(report.is_known_unmatched({"title": "In 200 m · Turn left"}, known))
+        run = {"startedAt": "t", "scenarios": [{"id": "s", "app": "vela-maps", "locale": "en", "mode": "car", "route": "r",
+               "captures": [card]}]}
         state = report.evaluate(run)
         self.assertEqual([], report.unrecognised(state))
         self.assertEqual(1, state["known"]["s"][0]["count"])
-        self.assertIn("Left unshown on purpose", report.markdown("OsmAnd", state))
+        self.assertIn("Left unshown on purpose", report.markdown("Vela Maps", state))
 
     def test_stored_shapes_a_fixture_now_pins_move_to_known(self):
-        state = {"scenarios": {}, "shapes": {"s": [{"shape": "x", "count": 3, "example": {"title": "0 m • "}},
+        state = {"scenarios": {}, "shapes": {"s": [{"shape": "x", "count": 3, "example": {"title": "Navigating"}},
                                                     {"shape": "y", "count": 1, "example": {"title": "Turn sideways"}}]},
                  "notDirections": {}, "fallback": {}}
-        report.reclassify(state, "osmand")
+        report.reclassify(state, "vela-maps")
         self.assertEqual(["y"], [e["shape"] for e in state["shapes"]["s"]])
         self.assertEqual(3, state["known"]["s"][0]["count"])
 

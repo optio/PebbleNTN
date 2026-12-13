@@ -18,14 +18,16 @@ package com.pebblentn.app.notification
  * real gap would hide a missing rule/language. The one exception is a route status card such as
  * "Rerouting..." or "Waiting for location...": it never carries a maneuver, but its "Arrive " line
  * (with the time still blank) contains a maneuver word, so it would otherwise count as a missing
- * rule (#51). Captured: English, French ("Calcul du nouvel itinéraire…") and Italian ("Rielaborazione
- * percorso...") (#69); the other languages follow Google Maps' usual wording.
+ * rule (#51). The English, French, Italian, German, Spanish, Japanese and Chinese wordings are Google
+ * Maps' own (#69, #125); the others follow its usual wording. The bundled rules turn rerouting cards
+ * into a REROUTING state (#125), so for those this decides only where no such rule matches.
  */
 object ManeuverHeuristic {
 
     private val clock = Regex("""\b\d{1,2}:\d{2}\b""")
     private val statusCard = Regex(
         """^\s*(?:rerouting|recalculating|waiting for location|calcul du nouvel itin|rielaborazione percorso|ricalcolo|""" +
+            """redirigiendo|正在重新[規规]|経路の再検索中|""" +
             """route wird neu berechnet|neue route wird berechnet|recalculando|calculando nueva ruta|""" +
             """route opnieuw berekenen|nieuwe route berekenen|wyznaczanie nowej trasy)""",
         RegexOption.IGNORE_CASE,

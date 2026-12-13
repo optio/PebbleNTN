@@ -25,7 +25,7 @@ class WatchSettingsModelTest {
         assertEquals(44, Protocol.Keys.SETTING_DIRECTIONS_TEXT)
         assertEquals(Protocol.Keys.SETTING_DIRECTIONS_TEXT, WatchSetting.DIRECTIONS_TEXT.key)
         assertEquals(WatchSetting.DIRECTIONS_TEXT, WatchSetting.forKey(44))
-        assertEquals(5, Protocol.MINOR)
+        assertEquals(6, Protocol.MINOR)
         assertEquals(WatchSetting.EARLY_WARN_DISTANCE, WatchSetting.forKey(Protocol.Keys.SETTING_EARLY_WARN_DISTANCE))
         assertEquals(null, WatchSetting.forKey(Protocol.Keys.FLAGS))
     }

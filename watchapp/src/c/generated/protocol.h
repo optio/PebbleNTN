@@ -4,7 +4,7 @@
 #pragma once
 
 #define PBNTN_PROTOCOL_MAJOR 1
-#define PBNTN_PROTOCOL_MINOR 5
+#define PBNTN_PROTOCOL_MINOR 6
 
 // AppMessage dictionary keys.
 #define PBNTN_KEY_EVENT 0
@@ -90,6 +90,7 @@
 #define PBNTN_MANEUVER_ROUNDABOUT 10
 #define PBNTN_MANEUVER_ARRIVE 11
 #define PBNTN_MANEUVER_TRANSIT 12
+#define PBNTN_MANEUVER_REROUTING 13
 
 // Values for the ERROR_CODE key.
 #define PBNTN_ERROR_NONE 0

@@ -188,3 +188,16 @@ Since protocol 1.5 (#134) the watchapp SHALL have one more synced setting (REQ-W
 **Memory (aplite).** Measured with the build report, the aplite free heap at load SHALL stay within REQ-WATCH-025's budget (v0.0.76's 3916 bytes minus 500): 3431 bytes in #134, with the About details buffer cut from 128 to 112 bytes (its worst case is about 105).
 
 **Acceptance:** Host unit tests of the settings table (27 settings, key 44, persist key 32, Full by default on every watch, Compact valid on aplite, 2 out of range, an int) and of the value names ("Full", "Compact", out of range named Full), and of the About text. All five platforms build. Emulator verification that the row switches in place and that a phone edit updates it.
+
+## REQ-WATCH-028 — Rerouting
+While the navigation app recalculates the route, the last arrow belongs to the route just left and may point the wrong way. Since protocol 1.6 (#125) the phone SHALL then send the maneuver `REROUTING` (code 13), and the watchapp SHALL replace the arrow with a dedicated glyph, a road forking into two equal branches without arrow heads, in every glyph pack and screen size. No distance is shown, the road line is the app's own message ("Rerouting…"), and the ETA strip stays as it was (REQ-ANDROID-014).
+
+**Vibration.** Rerouting is not an instruction. It SHALL NOT play the new-instruction or the early-warning vibration, nor change the early-warning state. The instruction after it is compared with the one before it: the same maneuver and road don't buzz again, a different one does. This holds on the phone, for the vibrate flag, and on the watch, for the watch-side patterns (REQ-WATCH-016, REQ-WATCH-022).
+
+**Rules.** The bundled rules SHALL emit `REROUTING` only for a card with which the app itself says it is off the route or recalculating: Google Maps' message in every language, whatever the phone's language; OsmAnd's card with a distance but no turn name; Vela Maps' "Rerouting…"; and HERE WeGo's reroute icon. Organic Maps and CoMaps post no such card.
+
+**Memory (aplite).** The watch SHALL keep only the glyph on screen loaded. Measured with the build report, the aplite free heap at load is 3483 bytes (3431 before), within REQ-WATCH-025's budget.
+
+**Older watchapps** show the unknown-maneuver "?" glyph for code 13, and may buzz for it when a watch-side pattern is chosen.
+
+**Acceptance:** Reducer tests and a host unit test of the new-instruction decision cover the vibration rules. Fixtures cover each app's card, with Google Maps in en, de, fr, es, it, nl, pt, pl and zh. All five platforms build, with emulator screenshots of the state; the aplite emulator receives no AppMessages, so there a temporary build starts in the state.

@@ -1,10 +1,25 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "vela-maps-en-2026.11.10",
-  "minimumAppVersionCode": 83,
+  "rulesetVersion": "vela-maps-en-2026.12.13",
+  "minimumAppVersionCode": 94,
   "createdAt": "2026-10-30T00:00:00Z",
   "publisher": "PebbleNTN maintainers, from the rules proposed by the #120 reporter",
   "rules": [
+    {
+      "id": "vela-rerouting-en",
+      "comment": "Off the route (#125): Vela's title is 'Rerouting…' with no turn (NavNotifText and nav_rerouting in its source), since the old route's next turn is the one just missed. Its 'No signal · …' title stays unmatched.",
+      "enabled": true,
+      "priority": 205,
+      "packageNames": ["app.vela"],
+      "locales": ["en"],
+      "conditions": [
+        { "field": "title", "operator": "regex", "value": "(?i)^\\s*rerouting\\s*(?:…|\\.{3})?\\s*$" }
+      ],
+      "output": {
+        "maneuver": { "type": "literal", "value": "REROUTING" },
+        "primaryText": { "type": "fieldCopy", "field": "title" }
+      }
+    },
     {
       "id": "vela-arrived-en",
       "comment": "Vela Maps (#120): title 'Arrived' (values/strings.xml in Vela's source), empty text. Based on the rules proposed by the #120 reporter; synthetic fixtures, to be checked against real captures.",

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "minimumAppVersionCode": 83,
+  "minimumAppVersionCode": 94,
   "createdAt": "2026-11-29T00:00:00Z",
   "publisher": "PebbleNTN maintainers",
-  "rulesetVersion": "here-wego-en-2026.11.29",
+  "rulesetVersion": "here-wego-en-2026.12.13",
   "rules": [
     {
       "id": "here-wego-follow-route-en",
@@ -156,7 +156,7 @@
             "notification_right_roundabout_pass": "ROUNDABOUT",
             "notification_arrive": "ARRIVE",
             "notification_arrive_at_parking": "ARRIVE",
-            "notification_reroute": "UNKNOWN",
+            "notification_reroute": "REROUTING",
             "notification_ferry": "UNKNOWN"
           },
           "default": "UNKNOWN"

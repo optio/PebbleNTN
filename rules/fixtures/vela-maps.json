@@ -275,6 +275,8 @@
     {"name": "compact-none-without-street", "source": "synthetic", "locale": "en-US", "packageName": "app.vela",
       "snapshot": {"title": "In 200 m · Turn left", "text": "5 min · 1.2 mi · Arrive 4:10 PM"},
       "comment": "#134 FR7.5: no street, only the full form.",
-      "expected": {"maneuver": "LEFT", "primaryText": "Turn left", "noCompactText": true, "secondaryText": "4:10 PM"}}
+      "expected": {"maneuver": "LEFT", "primaryText": "Turn left", "noCompactText": true, "secondaryText": "4:10 PM"}},
+    {"name": "rerouting", "source": "synthetic", "locale": "en-US", "packageName": "app.vela", "snapshot": {"title": "Rerouting…"}, "comment": "#125: nav_rerouting in Vela's source, first letter capitalised by NavNotifText.", "expected": {"maneuver": "REROUTING", "noDistance": true, "primaryText": "Rerouting…", "ruleId": "vela-rerouting-en"}},
+    {"name": "no-signal", "source": "synthetic", "locale": "en-US", "packageName": "app.vela", "snapshot": {"title": "No signal · Back to the route"}, "comment": "#125: off the route without GPS; not a recalculation, stays unmatched.", "expected": {"matched": false}}
   ]
 }
