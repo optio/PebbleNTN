@@ -1,0 +1,1 @@
+• show Rerouting on the watch while the app recalculates (#125)
